@@ -2,6 +2,8 @@
 
 import { useState } from "react"
 
+import { supabase } from "../../lib/supabase"
+
 const QUESTION_TYPES = [
   { value: "short", label: "Short text" },
   { value: "paragraph", label: "Paragraph" },
@@ -52,6 +54,11 @@ function makeQuestion(type = "short", id = newId()) {
 export default function CreatePage() {
   const [title, setTitle] = useState("Untitled form")
   const [questions, setQuestions] = useState(() => [makeQuestion("short", "q-1")])
+  const [publishing, setPublishing] = useState(false)
+  const [publishError, setPublishError] = useState("")
+  const [shareUrl, setShareUrl] = useState("")
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState("")
 
   function patchQuestion(id, patch) {
     setQuestions((current) =>
@@ -123,6 +130,47 @@ export default function CreatePage() {
       )
     )
   }
+
+  async function publishForm() {
+    setPublishing(true)
+    setPublishError("")
+    setShareUrl("")
+    setCopied(false)
+    setCopyError("")
+
+    try {
+      const { data, error } = await supabase
+        .from("forms")
+        .insert({ title, questions })
+        .select("id")
+        .single()
+
+      if (error) {
+        setPublishError(error.message)
+        return
+      }
+
+      setShareUrl(`${window.location.origin}/f/${data.id}`)
+    } catch (error) {
+      setPublishError(error.message || "Could not publish the form.")
+    } finally {
+      setPublishing(false)
+    }
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl)
+      setCopied(true)
+      setCopyError("")
+    } catch {
+      setCopyError("Could not copy the link. Please copy it manually.")
+    }
+  }
+
+  const whatsappUrl = shareUrl
+    ? `https://wa.me/?text=${encodeURIComponent(`Please fill this form: ${shareUrl}`)}`
+    : ""
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
@@ -272,6 +320,67 @@ export default function CreatePage() {
         >
           Add question
         </button>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-600">Ready to share your form?</p>
+            <button
+              type="button"
+              onClick={publishForm}
+              disabled={publishing}
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {publishing && (
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
+                </svg>
+              )}
+              {publishing ? "Publishing..." : "Publish"}
+            </button>
+          </div>
+
+          {publishError && (
+            <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+              {publishError}
+            </p>
+          )}
+
+          {shareUrl && (
+            <div className="mt-5 space-y-3 border-t border-slate-200 pt-5">
+              <label htmlFor="share-url" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
+                Shareable link
+              </label>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <input
+                  id="share-url"
+                  value={shareUrl}
+                  readOnly
+                  onFocus={(event) => event.target.select()}
+                  className={inputClass}
+                />
+                <button
+                  type="button"
+                  onClick={copyLink}
+                  className="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                >
+                  {copied ? "Copied" : "Copy link"}
+                </button>
+              </div>
+              {copyError && (
+                <p role="alert" className="text-sm text-red-600">{copyError}</p>
+              )}
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-300"
+              >
+                Share on WhatsApp
+              </a>
+            </div>
+          )}
+        </section>
       </div>
     </main>
   )
