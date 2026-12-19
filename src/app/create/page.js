@@ -2,40 +2,117 @@
 
 import { useState } from "react"
 
+import Button from "../../components/ui/Button"
+import Card from "../../components/ui/Card"
+import Input from "../../components/ui/Input"
 import { supabase } from "../../lib/supabase"
 
-const QUESTION_TYPES = [
-  { value: "short", label: "Short text" },
-  { value: "paragraph", label: "Paragraph" },
-  { value: "multiple", label: "Multiple choice" },
-  { value: "checkboxes", label: "Checkboxes" },
-  { value: "dropdown", label: "Dropdown" },
-  { value: "rating", label: "Rating (1-5)" },
+function Icon({ children, className = "h-5 w-5" }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const TYPE_META = [
+  {
+    value: "short",
+    label: "Text",
+    icon: (
+      <>
+        <path d="M4 7h16" />
+        <path d="M4 12h11" />
+        <path d="M4 17h7" />
+      </>
+    ),
+  },
+  {
+    value: "paragraph",
+    label: "Paragraph",
+    icon: (
+      <>
+        <path d="M4 6h16" />
+        <path d="M4 10h16" />
+        <path d="M4 14h16" />
+        <path d="M4 18h9" />
+      </>
+    ),
+  },
+  {
+    value: "multiple",
+    label: "Choice",
+    icon: (
+      <>
+        <circle cx="7" cy="8" r="2.5" />
+        <path d="M13 8h7" />
+        <circle cx="7" cy="16" r="2.5" />
+        <path d="M13 16h7" />
+      </>
+    ),
+  },
+  {
+    value: "checkboxes",
+    label: "Checkboxes",
+    icon: (
+      <>
+        <rect x="4.5" y="5.5" width="5" height="5" rx="1.5" />
+        <path d="M13 8h7" />
+        <rect x="4.5" y="14.5" width="5" height="5" rx="1.5" />
+        <path d="M13 17h7" />
+      </>
+    ),
+  },
+  {
+    value: "dropdown",
+    label: "Dropdown",
+    icon: (
+      <>
+        <rect x="3.5" y="5.5" width="17" height="13" rx="3" />
+        <path d="m9 11 3 3 3-3" />
+      </>
+    ),
+  },
+  {
+    value: "rating",
+    label: "Rating",
+    icon: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.2 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.2 5.9-.9L12 3.5Z" />,
+  },
 ]
 
 const CHOICE_TYPES = new Set(["multiple", "checkboxes", "dropdown"])
 
-const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+const gripIcon = (
+  <>
+    <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="18" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="18" r="1" fill="currentColor" stroke="none" />
+  </>
+)
 
-const smallButtonClass =
-  "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-40"
+const trashIcon = (
+  <>
+    <path d="M4 7h16" />
+    <path d="M10 4h4" />
+    <path d="M6 7l1 13h10l1-13" />
+    <path d="M10 11v5M14 11v5" />
+  </>
+)
 
-function ArrowIcon({ className = "" }) {
-  return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className={`h-4 w-4 ${className}`} aria-hidden="true">
-      <path d="M10 4.5 4.5 10h3.5v6h4v-6h3.5L10 4.5Z" />
-    </svg>
-  )
-}
-
-function TrashIcon() {
-  return (
-    <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-      <path fillRule="evenodd" d="M8.75 1.75a1 1 0 0 0-.98.8l-.2 1H4.5a1 1 0 1 0 0 2h11a1 1 0 1 0 0-2h-3.07l-.2-1a1 1 0 0 0-.98-.8h-2.5ZM6 7h8l-.7 10.2a1 1 0 0 1-1 .8H7.7a1 1 0 0 1-1-.8L6 7Z" clipRule="evenodd" />
-    </svg>
-  )
-}
+const chevronIcon = <path d="m6 9 6 6 6-6" />
+const upIcon = <path d="m6 14 6-6 6 6" />
 
 function newId() {
   return `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -51,9 +128,110 @@ function makeQuestion(type = "short", id = newId()) {
   }
 }
 
+function typeLabel(type) {
+  const meta = TYPE_META.find((item) => item.value === type)
+  return meta ? meta.label : "Question"
+}
+
+function PreviewQuestion({ question, index }) {
+  const options = question.options.filter((option) => option.trim() !== "")
+  const visibleOptions = options.length > 0 ? options : ["Option 1", "Option 2"]
+
+  return (
+    <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
+      <p className="mb-3 text-sm font-semibold leading-snug text-ink">
+        {index + 1}. {question.text || "Untitled question"}
+        {question.required && <span className="ml-1 text-accent">*</span>}
+      </p>
+
+      {question.type === "short" && <Input readOnly placeholder="Your answer" />}
+
+      {question.type === "paragraph" && (
+        <textarea
+          readOnly
+          rows={3}
+          placeholder="Your answer"
+          className="w-full resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70"
+        />
+      )}
+
+      {(question.type === "multiple" || question.type === "checkboxes") && (
+        <div className="space-y-2">
+          {visibleOptions.map((option, optionIndex) => (
+            <div key={optionIndex} className="flex items-center gap-2 text-sm text-muted">
+              <span
+                className={`h-4 w-4 shrink-0 border border-line ${
+                  question.type === "multiple" ? "rounded-full" : "rounded-md"
+                }`}
+              />
+              <span className="truncate">{option}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {question.type === "dropdown" && (
+        <div className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-surface px-4 text-sm text-muted">
+          <span className="truncate">{options[0] || "Select an option"}</span>
+          <Icon className="h-4 w-4">{chevronIcon}</Icon>
+        </div>
+      )}
+
+      {question.type === "rating" && (
+        <div className="flex gap-2">
+          {[1, 2, 3, 4, 5].map((rating) => (
+            <span
+              key={rating}
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-sm text-muted"
+            >
+              {rating}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function PhonePreview({ title, questions }) {
+  return (
+    <Card className="lg:sticky lg:top-8">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Live preview</h2>
+        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
+          {questions.length} questions
+        </span>
+      </div>
+
+      <div className="rounded-[2.25rem] border-[8px] border-ink bg-surface p-2 shadow-lift">
+        <div className="flex h-5 items-center justify-center rounded-t-2xl bg-ink">
+          <span className="h-1.5 w-12 rounded-full bg-surface/30" />
+        </div>
+        <div className="bg-accent px-5 py-6 text-white">
+          <p className="break-words text-xl font-bold leading-tight">{title || "Untitled form"}</p>
+          <p className="mt-2 text-xs text-white/80">Powered by Cortiq Forms</p>
+        </div>
+        <div className="max-h-[420px] space-y-3 overflow-y-auto bg-cream p-4">
+          {questions.length === 0 ? (
+            <p className="py-8 text-center text-sm text-muted">Add a question to see it here.</p>
+          ) : (
+            questions.map((question, index) => (
+              <PreviewQuestion key={question.id} question={question} index={index} />
+            ))
+          )}
+        </div>
+      </div>
+    </Card>
+  )
+}
+
 export default function CreatePage() {
   const [title, setTitle] = useState("Untitled form")
   const [questions, setQuestions] = useState(() => [makeQuestion("short", "q-1")])
+  const [openQuestionId, setOpenQuestionId] = useState("q-1")
+  const [activeTab, setActiveTab] = useState("edit")
+  const [draggedId, setDraggedId] = useState(null)
+  const [dragOverId, setDragOverId] = useState(null)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState("")
   const [shareUrl, setShareUrl] = useState("")
@@ -80,8 +258,20 @@ export default function CreatePage() {
     )
   }
 
+  function addQuestion(type) {
+    const question = makeQuestion(type)
+    setQuestions((current) => [...current, question])
+    setOpenQuestionId(question.id)
+    setActiveTab("edit")
+  }
+
+  function toggleQuestion(id) {
+    setOpenQuestionId((current) => (current === id ? null : id))
+  }
+
   function removeQuestion(id) {
     setQuestions((current) => current.filter((question) => question.id !== id))
+    if (openQuestionId === id) setOpenQuestionId(null)
   }
 
   function moveQuestion(index, direction) {
@@ -94,6 +284,43 @@ export default function CreatePage() {
       reordered[target] = moved
       return reordered
     })
+  }
+
+  function handleDragStart(event, id) {
+    setDraggedId(id)
+    event.dataTransfer.effectAllowed = "move"
+    event.dataTransfer.setData("text/plain", id)
+  }
+
+  function handleDragOver(event, id) {
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+    if (id !== draggedId) setDragOverId(id)
+  }
+
+  function handleDrop(event, targetId) {
+    event.preventDefault()
+    const sourceId = draggedId || event.dataTransfer.getData("text/plain")
+
+    if (sourceId && sourceId !== targetId) {
+      setQuestions((current) => {
+        const from = current.findIndex((question) => question.id === sourceId)
+        const to = current.findIndex((question) => question.id === targetId)
+        if (from === -1 || to === -1) return current
+        const reordered = [...current]
+        const [moved] = reordered.splice(from, 1)
+        reordered.splice(to, 0, moved)
+        return reordered
+      })
+    }
+
+    setDraggedId(null)
+    setDragOverId(null)
+  }
+
+  function handleDragEnd() {
+    setDraggedId(null)
+    setDragOverId(null)
   }
 
   function patchOption(id, index, value) {
@@ -173,214 +400,294 @@ export default function CreatePage() {
     : ""
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-          <label htmlFor="form-title" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Form title
-          </label>
-          <input
-            id="form-title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="Untitled form"
-            className="mt-2 w-full rounded-lg border-0 border-b-2 border-slate-200 bg-white px-1 py-2 text-2xl font-semibold text-slate-900 placeholder:text-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-0"
-          />
-        </section>
+    <main className="min-h-screen bg-cream px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Cortiq Forms</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Build your form</h1>
+            <p className="mt-1 text-base text-muted">Design it once, share it anywhere.</p>
+          </div>
+          <Button onClick={publishForm} disabled={publishing} className="w-full sm:w-auto">
+            {publishing && (
+              <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
+              </svg>
+            )}
+            {publishing ? "Publishing..." : "Publish form"}
+          </Button>
+        </header>
 
-        {questions.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-            No questions yet. Add one to get started.
-          </p>
-        ) : (
-          <ol className="space-y-4">
-            {questions.map((question, index) => (
-              <li key={question.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                <div className="flex items-center gap-2">
-                  <span className="mr-auto text-sm font-semibold text-slate-700">
-                    Question {index + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => moveQuestion(index, -1)}
-                    disabled={index === 0}
-                    aria-label={`Move question ${index + 1} up`}
-                    className={smallButtonClass}
-                  >
-                    <ArrowIcon />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => moveQuestion(index, 1)}
-                    disabled={index === questions.length - 1}
-                    aria-label={`Move question ${index + 1} down`}
-                    className={smallButtonClass}
-                  >
-                    <ArrowIcon className="rotate-180" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => removeQuestion(question.id)}
-                    aria-label={`Delete question ${index + 1}`}
-                    className={`${smallButtonClass} hover:border-red-300 hover:bg-red-50 hover:text-red-600`}
-                  >
-                    <TrashIcon />
-                  </button>
+        {(publishError || shareUrl) && (
+          <Card>
+            {publishError && (
+              <p role="alert" className="rounded-2xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent-strong">
+                {publishError}
+              </p>
+            )}
+            {shareUrl && (
+              <div className="space-y-3">
+                <label htmlFor="share-url" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                  Shareable link
+                </label>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <Input
+                    id="share-url"
+                    value={shareUrl}
+                    readOnly
+                    onFocus={(event) => event.target.select()}
+                  />
+                  <Button variant="secondary" onClick={copyLink}>
+                    {copied ? "Copied" : "Copy link"}
+                  </Button>
                 </div>
-
-                <div className="mt-4 space-y-4">
-                  <div>
-                    <label htmlFor={`text-${question.id}`} className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Question
-                    </label>
-                    <input
-                      id={`text-${question.id}`}
-                      value={question.text}
-                      onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
-                      placeholder="Enter your question"
-                      className={`${inputClass} mt-2`}
-                    />
-                  </div>
-
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor={`type-${question.id}`} className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                        Type
-                      </label>
-                      <select
-                        id={`type-${question.id}`}
-                        value={question.type}
-                        onChange={(event) => changeType(question.id, event.target.value)}
-                        className={`${inputClass} mt-2`}
-                      >
-                        {QUESTION_TYPES.map((type) => (
-                          <option key={type.value} value={type.value}>
-                            {type.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <label className="flex items-center gap-2 self-end pb-2 text-sm font-medium text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={question.required}
-                        onChange={(event) => patchQuestion(question.id, { required: event.target.checked })}
-                        className="h-4 w-4 rounded border-slate-300 accent-indigo-600"
-                      />
-                      Required
-                    </label>
-                  </div>
-
-                  {CHOICE_TYPES.has(question.type) && (
-                    <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Options</p>
-                      {question.options.map((option, optionIndex) => (
-                        <div key={optionIndex} className="flex items-center gap-2">
-                          <input
-                            value={option}
-                            onChange={(event) => patchOption(question.id, optionIndex, event.target.value)}
-                            placeholder={`Option ${optionIndex + 1}`}
-                            aria-label={`Option ${optionIndex + 1} for question ${index + 1}`}
-                            className={inputClass}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removeOption(question.id, optionIndex)}
-                            disabled={question.options.length === 1}
-                            aria-label={`Remove option ${optionIndex + 1} from question ${index + 1}`}
-                            className="shrink-0 rounded-lg px-2 py-2 text-xs font-medium text-slate-500 transition hover:bg-red-50 hover:text-red-600 focus:outline-none focus:ring-2 focus:ring-indigo-200 disabled:cursor-not-allowed disabled:opacity-40"
-                          >
-                            Remove
-                          </button>
-                        </div>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => addOption(question.id)}
-                        className="rounded-lg border border-dashed border-slate-300 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                      >
-                        Add option
-                      </button>
-                    </div>
-                  )}
-
-                  {question.type === "rating" && (
-                    <p className="text-sm text-slate-500">Respondents choose a rating from 1 to 5.</p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
+                {copyError && <p role="alert" className="text-sm text-accent-strong">{copyError}</p>}
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
+                >
+                  Share on WhatsApp
+                </a>
+              </div>
+            )}
+          </Card>
         )}
 
-        <button
-          type="button"
-          onClick={() => setQuestions((current) => [...current, makeQuestion()])}
-          className="flex w-full items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-white px-4 py-4 text-sm font-semibold text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-        >
-          Add question
-        </button>
-
-        <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-600">Ready to share your form?</p>
+        <div className="flex gap-2 rounded-2xl border border-line bg-surface p-1 shadow-soft lg:hidden">
+          {["edit", "preview"].map((tab) => (
             <button
+              key={tab}
               type="button"
-              onClick={publishForm}
-              disabled={publishing}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => setActiveTab(tab)}
+              className={`min-h-12 flex-1 rounded-2xl text-sm font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                activeTab === tab ? "bg-accent text-white shadow-soft" : "text-muted"
+              }`}
             >
-              {publishing && (
-                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
-                </svg>
-              )}
-              {publishing ? "Publishing..." : "Publish"}
+              {tab === "edit" ? "Edit" : "Preview"}
             </button>
+          ))}
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className={`${activeTab === "edit" ? "block" : "hidden"} lg:block`}>
+            <Card className="space-y-6">
+              <div>
+                <label htmlFor="form-title" className="block text-xs font-bold uppercase tracking-wide text-muted">
+                  Form title
+                </label>
+                <Input
+                  id="form-title"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                  placeholder="e.g. Customer feedback"
+                  className="mt-2 text-xl font-semibold"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-ink">Questions</h2>
+                  <span className="text-sm text-muted">{questions.length}</span>
+                </div>
+
+                {questions.length === 0 ? (
+                  <p className="mt-3 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
+                    No questions yet. Add one below.
+                  </p>
+                ) : (
+                  <ol className="mt-3 space-y-2">
+                    {questions.map((question, index) => (
+                      <li
+                        key={question.id}
+                        onDragOver={(event) => handleDragOver(event, question.id)}
+                        onDrop={(event) => handleDrop(event, question.id)}
+                        className={`rounded-2xl border bg-surface transition-all duration-200 motion-reduce:transition-none ${
+                          dragOverId === question.id && draggedId !== question.id
+                            ? "border-accent shadow-lift"
+                            : "border-line shadow-soft"
+                        } ${draggedId === question.id ? "opacity-50" : ""}`}
+                      >
+                        <div
+                          draggable
+                          role="button"
+                          tabIndex={0}
+                          aria-expanded={openQuestionId === question.id}
+                          onDragStart={(event) => handleDragStart(event, question.id)}
+                          onDragEnd={handleDragEnd}
+                          onClick={() => toggleQuestion(question.id)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault()
+                              toggleQuestion(question.id)
+                            }
+                          }}
+                          className="flex cursor-grab items-center gap-2 rounded-2xl p-3 active:cursor-grabbing"
+                        >
+                          <span className="text-muted">
+                            <Icon>{gripIcon}</Icon>
+                          </span>
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-sm font-bold text-accent-strong">
+                            {index + 1}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                            {question.text || "Untitled question"}
+                          </span>
+                          <span className="hidden rounded-full bg-cream px-2 py-1 text-xs text-muted sm:inline">
+                            {typeLabel(question.type)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              removeQuestion(question.id)
+                            }}
+                            aria-label={`Delete question ${index + 1}`}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong motion-reduce:transition-none"
+                          >
+                            <Icon className="h-4 w-4">{trashIcon}</Icon>
+                          </button>
+                          <Icon
+                            className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${
+                              openQuestionId === question.id ? "rotate-180" : ""
+                            }`}
+                          >
+                            {chevronIcon}
+                          </Icon>
+                        </div>
+
+                        {openQuestionId === question.id && (
+                          <div className="space-y-4 border-t border-line px-3 pb-4 pt-4 sm:px-4">
+                            <div>
+                              <label htmlFor={`text-${question.id}`} className="block text-xs font-bold uppercase tracking-wide text-muted">
+                                Question
+                              </label>
+                              <Input
+                                id={`text-${question.id}`}
+                                value={question.text}
+                                onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
+                                placeholder="Enter your question"
+                                className="mt-2"
+                              />
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2">
+                              <div>
+                                <label htmlFor={`type-${question.id}`} className="block text-xs font-bold uppercase tracking-wide text-muted">
+                                  Type
+                                </label>
+                                <select
+                                  id={`type-${question.id}`}
+                                  value={question.type}
+                                  onChange={(event) => changeType(question.id, event.target.value)}
+                                  className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink transition-all duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none"
+                                >
+                                  {TYPE_META.map((meta) => (
+                                    <option key={meta.value} value={meta.value}>
+                                      {meta.label}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div className="flex items-end gap-2">
+                                <label className="flex min-h-12 flex-1 items-center gap-2 text-sm font-semibold text-ink">
+                                  <input
+                                    type="checkbox"
+                                    checked={question.required}
+                                    onChange={(event) => patchQuestion(question.id, { required: event.target.checked })}
+                                    className="h-5 w-5 rounded-md border-line accent-accent"
+                                  />
+                                  Required
+                                </label>
+                                <div className="flex gap-1">
+                                  <button
+                                    type="button"
+                                    onClick={() => moveQuestion(index, -1)}
+                                    disabled={index === 0}
+                                    aria-label={`Move question ${index + 1} up`}
+                                    className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+                                  >
+                                    <Icon className="h-4 w-4">{upIcon}</Icon>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => moveQuestion(index, 1)}
+                                    disabled={index === questions.length - 1}
+                                    aria-label={`Move question ${index + 1} down`}
+                                    className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+                                  >
+                                    <Icon className="h-4 w-4 rotate-180">{upIcon}</Icon>
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {CHOICE_TYPES.has(question.type) && (
+                              <div className="space-y-2">
+                                <p className="text-xs font-bold uppercase tracking-wide text-muted">Options</p>
+                                {question.options.map((option, optionIndex) => (
+                                  <div key={optionIndex} className="flex items-center gap-2">
+                                    <Input
+                                      value={option}
+                                      onChange={(event) => patchOption(question.id, optionIndex, event.target.value)}
+                                      placeholder={`Option ${optionIndex + 1}`}
+                                      aria-label={`Option ${optionIndex + 1} for question ${index + 1}`}
+                                    />
+                                    <button
+                                      type="button"
+                                      onClick={() => removeOption(question.id, optionIndex)}
+                                      disabled={question.options.length === 1}
+                                      aria-label={`Remove option ${optionIndex + 1} from question ${index + 1}`}
+                                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+                                    >
+                                      <Icon className="h-4 w-4">{trashIcon}</Icon>
+                                    </button>
+                                  </div>
+                                ))}
+                                <Button variant="ghost" onClick={() => addOption(question.id)}>
+                                  Add option
+                                </Button>
+                              </div>
+                            )}
+
+                            {question.type === "rating" && (
+                              <p className="text-sm text-muted">Respondents choose a rating from 1 to 5.</p>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+
+              <div className="border-t border-line pt-5">
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">Add a question</p>
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                  {TYPE_META.map((meta) => (
+                    <Button
+                      key={meta.value}
+                      variant="secondary"
+                      onClick={() => addQuestion(meta.value)}
+                      aria-label={`Add ${meta.label} question`}
+                      className="flex-col px-2 py-3 text-xs"
+                    >
+                      <Icon>{meta.icon}</Icon>
+                      <span>{meta.label}</span>
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            </Card>
           </div>
 
-          {publishError && (
-            <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-              {publishError}
-            </p>
-          )}
-
-          {shareUrl && (
-            <div className="mt-5 space-y-3 border-t border-slate-200 pt-5">
-              <label htmlFor="share-url" className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Shareable link
-              </label>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  id="share-url"
-                  value={shareUrl}
-                  readOnly
-                  onFocus={(event) => event.target.select()}
-                  className={inputClass}
-                />
-                <button
-                  type="button"
-                  onClick={copyLink}
-                  className="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-200"
-                >
-                  {copied ? "Copied" : "Copy link"}
-                </button>
-              </div>
-              {copyError && (
-                <p role="alert" className="text-sm text-red-600">{copyError}</p>
-              )}
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-300"
-              >
-                Share on WhatsApp
-              </a>
-            </div>
-          )}
-        </section>
+          <div className={`${activeTab === "preview" ? "block" : "hidden"} lg:block`}>
+            <PhonePreview title={title} questions={questions} />
+          </div>
+        </div>
       </div>
     </main>
   )
