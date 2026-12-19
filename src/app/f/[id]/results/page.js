@@ -1,0 +1,260 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useParams } from "next/navigation"
+
+import Card from "../../../../components/ui/Card"
+import { buildResults } from "../../../../lib/resultsData.mjs"
+import { supabase } from "../../../../lib/supabase"
+
+function StatCard({ label, value, note }) {
+  return (
+    <Card>
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{label}</p>
+      <p className="mt-3 text-4xl font-bold tracking-tight text-ink sm:text-5xl">{value}</p>
+      <p className="mt-2 text-sm text-accent-strong">{note}</p>
+    </Card>
+  )
+}
+
+function BarChart({ data }) {
+  const max = Math.max(...data.map((item) => item.value), 1)
+
+  return (
+    <div className="flex h-52 items-end gap-2 sm:gap-3">
+      {data.map((item) => (
+        <div key={item.day} className="flex h-full flex-1 flex-col items-center gap-2">
+          <span className="text-xs font-semibold text-muted">{item.value}</span>
+          <div className="flex w-full flex-1 items-end">
+            <div
+              className="w-full rounded-t-xl transition-[height] duration-200 ease-out motion-reduce:transition-none"
+              style={{ height: `${(item.value / max) * 100}%`, backgroundColor: item.color }}
+            />
+          </div>
+          <span className="text-xs font-medium text-muted">{item.day}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function DonutChart({ data }) {
+  const total = data.reduce((sum, item) => sum + item.value, 0)
+  let start = 0
+  const stops = data
+    .map((item) => {
+      const from = (start / total) * 100
+      start += item.value
+      const to = (start / total) * 100
+      return `${item.color} ${from}% ${to}%`
+    })
+    .join(", ")
+
+  return (
+    <div className="flex flex-col items-center gap-6 sm:flex-row">
+      <div
+        className="flex h-40 w-40 shrink-0 items-center justify-center rounded-full"
+        style={{ background: `conic-gradient(${stops})` }}
+      >
+        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-surface">
+          <div className="text-center">
+            <p className="text-2xl font-bold text-ink">{total}</p>
+            <p className="text-xs text-muted">percent</p>
+          </div>
+        </div>
+      </div>
+      <ul className="w-full space-y-2">
+        {data.map((item) => (
+          <li key={item.label} className="flex items-center justify-between text-sm">
+            <span className="flex items-center gap-2 text-muted">
+              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
+              {item.label}
+            </span>
+            <span className="font-semibold text-ink">{item.value}%</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function RatingBars({ data }) {
+  return (
+    <div className="space-y-3">
+      {data.map((item) => (
+        <div key={item.label} className="flex items-center gap-3">
+          <span className="w-16 shrink-0 text-sm font-medium text-muted">{item.label}</span>
+          <div className="h-3 flex-1 overflow-hidden rounded-full bg-cream">
+            <div
+              className="h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none"
+              style={{ width: `${item.value}%`, backgroundColor: item.color }}
+            />
+          </div>
+          <span className="w-10 shrink-0 text-right text-sm font-semibold text-ink">{item.value}%</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export default function ResultsPage() {
+  const { id } = useParams()
+  const [data, setData] = useState(null)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadResponses() {
+      const { data: rows, error } = await supabase
+        .from("responses")
+        .select("*")
+        .eq("form_id", id)
+        .order("created_at", { ascending: false })
+
+      if (!active) return
+      setData(buildResults(error ? [] : rows))
+    }
+
+    loadResponses().catch(() => {
+      if (active) setData(buildResults([]))
+    })
+
+    return () => {
+      active = false
+    }
+  }, [id])
+
+  if (!data) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-cream px-4">
+        <div className="flex items-center gap-3 text-muted">
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
+          <p className="text-base font-semibold">Loading responses…</p>
+        </div>
+      </main>
+    )
+  }
+
+  const {
+    stats: STATS,
+    week: WEEK,
+    sources: SOURCES,
+    ratings: RATINGS,
+    responses: RESPONSES,
+  } = data
+
+  return (
+    <main className="min-h-screen bg-cream px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Results</p>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Form responses</h1>
+            <p className="mt-1 text-base text-muted">Form {id} · live results</p>
+          </div>
+          <a
+            href={`/f/${id}`}
+            className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-line bg-surface px-5 py-3 text-base font-semibold text-ink transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 motion-reduce:transition-none"
+          >
+            Open form
+          </a>
+        </header>
+
+        {RESPONSES.length === 0 ? (
+          <Card className="py-16 text-center">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 5h16v14H4z" />
+                <path d="M8 10h8M8 14h5" />
+              </svg>
+            </div>
+            <h2 className="mt-5 text-2xl font-bold text-ink">No responses yet</h2>
+            <p className="mx-auto mt-2 max-w-md text-base text-muted">
+              Share your form and answers will show up here as soon as someone replies.
+            </p>
+          </Card>
+        ) : (
+          <>
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {STATS.map((stat) => (
+                <StatCard key={stat.label} {...stat} />
+              ))}
+            </section>
+
+            <section className="grid gap-6 lg:grid-cols-2">
+              <Card>
+                <h2 className="text-lg font-bold text-ink">Responses this week</h2>
+                <p className="mt-1 text-sm text-muted">Daily submissions</p>
+                <div className="mt-5">
+                  <BarChart data={WEEK} />
+                </div>
+              </Card>
+
+              <Card>
+                <h2 className="text-lg font-bold text-ink">Where people found you</h2>
+                <p className="mt-1 text-sm text-muted">Share channel breakdown</p>
+                <div className="mt-5">
+                  <DonutChart data={SOURCES} />
+                </div>
+              </Card>
+            </section>
+
+            <Card>
+              <h2 className="text-lg font-bold text-ink">Rating breakdown</h2>
+              <p className="mt-1 text-sm text-muted">How respondents rated the experience</p>
+              <div className="mt-5">
+                <RatingBars data={RATINGS} />
+              </div>
+            </Card>
+
+            <Card>
+              <div className="flex items-end justify-between gap-4">
+                <div>
+                  <h2 className="text-lg font-bold text-ink">Recent responses</h2>
+                  <p className="mt-1 text-sm text-muted">Scroll sideways to see all columns</p>
+                </div>
+                <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
+                  {RESPONSES.length} shown
+                </span>
+              </div>
+              <div className="mt-5 overflow-x-auto">
+                <table className="w-full min-w-[720px] text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-muted">
+                      <th className="py-3 pr-6">Respondent</th>
+                      <th className="py-3 pr-6">Submitted</th>
+                      <th className="py-3 pr-6">Source</th>
+                      <th className="py-3 pr-6">Time</th>
+                      <th className="py-3">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {RESPONSES.map((response) => (
+                      <tr key={response.id} className="border-b border-line last:border-0">
+                        <td className="py-4 pr-6 font-semibold text-ink">{response.name}</td>
+                        <td className="py-4 pr-6 text-muted">{response.submitted}</td>
+                        <td className="py-4 pr-6 text-muted">{response.source}</td>
+                        <td className="py-4 pr-6 text-muted">{response.time}</td>
+                        <td className="py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                              response.status === "Complete"
+                                ? "bg-accent-soft text-accent-strong"
+                                : "bg-cream text-muted"
+                            }`}
+                          >
+                            {response.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </>
+        )}
+      </div>
+    </main>
+  )
+}

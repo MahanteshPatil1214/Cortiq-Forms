@@ -1,0 +1,164 @@
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+const WEEK_COLORS = ["#E75C4A", "#EBA45C", "#D9B84A", "#5FAE8A", "#5B8FC9", "#8B72C4", "#E75C4A"]
+const SOURCE_COLORS = ["#E75C4A", "#5B8FC9", "#8B72C4", "#EBA45C", "#5FAE8A", "#D9B84A"]
+const RATING_COLORS = ["#5FAE8A", "#D9B84A", "#EBA45C", "#E75C4A", "#8B72C4"]
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+function parseAnswers(value) {
+  if (!value) return {}
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value)
+    } catch {
+      return {}
+    }
+  }
+  return typeof value === "object" && !Array.isArray(value) ? value : {}
+}
+
+function isAnswered(value) {
+  if (value === undefined || value === null || value === "") return false
+  if (Array.isArray(value)) return value.length > 0
+  return true
+}
+
+function durationOf(row, answers) {
+  const raw = row.duration_seconds ?? row.time_seconds ?? answers.duration_seconds ?? answers.time_seconds
+  const seconds = Number(raw)
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null
+}
+
+function formatDuration(seconds) {
+  if (seconds === null) return "—"
+  const minutes = Math.floor(seconds / 60)
+  const rest = Math.round(seconds % 60)
+  return `${minutes}m ${String(rest).padStart(2, "0")}s`
+}
+
+function formatSubmitted(value) {
+  if (!value) return "—"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+
+  const time = `${String(date.getUTCHours()).padStart(2, "0")}:${String(date.getUTCMinutes()).padStart(2, "0")}`
+  const today = new Date()
+  const dayDiff = Math.floor(
+    (Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()) -
+      Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate())) /
+      86400000,
+  )
+
+  if (dayDiff === 0) return `Today, ${time}`
+  if (dayDiff === 1) return `Yesterday, ${time}`
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}, ${time}`
+}
+
+function weekdayIndex(value) {
+  if (!value) return -1
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return -1
+  return (date.getUTCDay() + 6) % 7
+}
+
+function sourceOf(row, answers) {
+  const source = row.source || answers.source || answers.channel
+  return typeof source === "string" && source.trim() ? source.trim() : "Direct link"
+}
+
+function nameOf(row, answers) {
+  const name = row.respondent || row.name || answers.name || answers.full_name
+  return typeof name === "string" && name.trim() ? name.trim() : "Anonymous"
+}
+
+function isComplete(answers) {
+  const values = Object.values(answers)
+  return values.length > 0 && values.every(isAnswered)
+}
+
+export function buildResults(rows) {
+  const entries = (Array.isArray(rows) ? rows : []).map((row) => {
+    const safeRow = row || {}
+    const answers = parseAnswers(safeRow.answers)
+    return {
+      row: safeRow,
+      answers,
+      source: sourceOf(safeRow, answers),
+      duration: durationOf(safeRow, answers),
+    }
+  })
+
+  const total = entries.length
+  const completed = entries.filter((entry) => isComplete(entry.answers)).length
+  const completion = total ? Math.round((completed / total) * 100) : 0
+  const durations = entries.map((entry) => entry.duration).filter((value) => value !== null)
+  const average = durations.length
+    ? Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length)
+    : null
+  const visitors = new Set(
+    entries
+      .map(({ row, answers }) => row.visitor_id || row.session_id || answers.visitor_id)
+      .filter(Boolean),
+  )
+
+  const stats = [
+    {
+      label: "Total responses",
+      value: String(total),
+      note: total ? "From this form" : "Waiting for the first one",
+    },
+    { label: "Completion rate", value: `${completion}%`, note: "Answered questions" },
+    { label: "Average time", value: formatDuration(average), note: "Per response" },
+    {
+      label: "Unique visitors",
+      value: String(visitors.size || total),
+      note: "Distinct respondents",
+    },
+  ]
+
+  const counts = Array(7).fill(0)
+  entries.forEach(({ row }) => {
+    const index = weekdayIndex(row.created_at || row.submitted_at)
+    if (index >= 0) counts[index] += 1
+  })
+  const week = DAYS.map((day, index) => ({
+    day,
+    value: counts[index],
+    color: WEEK_COLORS[index],
+  }))
+
+  const sourceCounts = new Map()
+  entries.forEach(({ source }) => sourceCounts.set(source, (sourceCounts.get(source) || 0) + 1))
+  const sources = [...sourceCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, count], index) => ({
+      label,
+      value: total ? Math.round((count / total) * 100) : 0,
+      color: SOURCE_COLORS[index % SOURCE_COLORS.length],
+    }))
+
+  const ratingCounts = Array(6).fill(0)
+  entries.forEach(({ answers }) => {
+    Object.values(answers).forEach((value) => {
+      const rating = Number(value)
+      if (Number.isInteger(rating) && rating >= 1 && rating <= 5) ratingCounts[rating] += 1
+    })
+  })
+  const ratingTotal = ratingCounts.slice(1).reduce((sum, value) => sum + value, 0)
+  const ratings = [5, 4, 3, 2, 1].map((stars, index) => ({
+    label: `${stars} stars`,
+    value: ratingTotal ? Math.round((ratingCounts[stars] / ratingTotal) * 100) : 0,
+    color: RATING_COLORS[index],
+  }))
+
+  const responses = entries.map(({ row, answers, source, duration }, index) => ({
+    id: row.id || `${row.created_at || index}-${index}`,
+    name: nameOf(row, answers),
+    submitted: formatSubmitted(row.created_at || row.submitted_at),
+    source,
+    time: formatDuration(duration),
+    status: isComplete(answers) ? "Complete" : "Partial",
+  }))
+
+  return { stats, week, sources, ratings, responses }
+}
