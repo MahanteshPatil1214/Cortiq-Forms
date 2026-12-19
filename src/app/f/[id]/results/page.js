@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 
+import Button from "../../../../components/ui/Button"
 import Card from "../../../../components/ui/Card"
+import { buildCsv, csvFileName } from "../../../../lib/csvExport.mjs"
 import { buildResults } from "../../../../lib/resultsData.mjs"
 import { supabase } from "../../../../lib/supabase"
 
@@ -100,19 +102,29 @@ function RatingBars({ data }) {
 export default function ResultsPage() {
   const { id } = useParams()
   const [data, setData] = useState(null)
+  const [source, setSource] = useState({ title: "", questions: [], rows: [] })
 
   useEffect(() => {
     let active = true
 
     async function loadResponses() {
-      const { data: rows, error } = await supabase
-        .from("responses")
-        .select("*")
-        .eq("form_id", id)
-        .order("created_at", { ascending: false })
+      const [{ data: rows, error: rowsError }, { data: form }] = await Promise.all([
+        supabase
+          .from("responses")
+          .select("*")
+          .eq("form_id", id)
+          .order("created_at", { ascending: false }),
+        supabase.from("forms").select("title, questions").eq("id", id).single(),
+      ])
 
       if (!active) return
-      setData(buildResults(error ? [] : rows))
+      const safeRows = rowsError ? [] : rows || []
+      setSource({
+        title: form?.title || "form",
+        questions: form?.questions || [],
+        rows: safeRows,
+      })
+      setData(buildResults(safeRows))
     }
 
     loadResponses().catch(() => {
@@ -123,6 +135,20 @@ export default function ResultsPage() {
       active = false
     }
   }, [id])
+
+  function exportCsv() {
+    const blob = new Blob([buildCsv(source.questions, source.rows)], {
+      type: "text/csv;charset=utf-8",
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = csvFileName(source.title)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
 
   if (!data) {
     return (
@@ -152,12 +178,17 @@ export default function ResultsPage() {
             <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Form responses</h1>
             <p className="mt-1 text-base text-muted">Form {id} · live results</p>
           </div>
-          <a
-            href={`/f/${id}`}
-            className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-line bg-surface px-5 py-3 text-base font-semibold text-ink transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 motion-reduce:transition-none"
-          >
-            Open form
-          </a>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button variant="secondary" onClick={exportCsv} disabled={RESPONSES.length === 0}>
+              Export CSV
+            </Button>
+            <a
+              href={`/f/${id}`}
+              className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-line bg-surface px-5 py-3 text-base font-semibold text-ink transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 motion-reduce:transition-none"
+            >
+              Open form
+            </a>
+          </div>
         </header>
 
         {RESPONSES.length === 0 ? (
