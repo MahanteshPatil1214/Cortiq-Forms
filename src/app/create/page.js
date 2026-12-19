@@ -113,6 +113,8 @@ const trashIcon = (
 
 const chevronIcon = <path d="m6 9 6 6 6-6" />
 const upIcon = <path d="m6 14 6-6 6 6" />
+const leftIcon = <path d="m14 6-6 6 6 6" />
+const rightIcon = <path d="m10 6 6 6-6 6" />
 
 function newId() {
   return `q-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
@@ -139,7 +141,7 @@ function PreviewQuestion({ question, index }) {
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
-      <p className="mb-3 text-sm font-semibold leading-snug text-ink">
+      <p className="mb-4 text-lg font-bold leading-snug text-ink">
         {index + 1}. {question.text || "Untitled question"}
         {question.required && <span className="ml-1 text-accent">*</span>}
       </p>
@@ -194,6 +196,21 @@ function PreviewQuestion({ question, index }) {
 }
 
 function PhonePreview({ title, questions }) {
+  const [previewStep, setPreviewStep] = useState(0)
+  const lastStep = Math.max(questions.length - 1, 0)
+  const step = Math.min(previewStep, lastStep)
+  const question = questions[step]
+  const progress = questions.length > 0 ? ((step + 1) / questions.length) * 100 : 0
+
+  function movePreview(direction) {
+    setPreviewStep((current) => {
+      const base = Math.min(current, lastStep)
+      const target = base + direction
+      if (target < 0 || target >= questions.length) return base
+      return target
+    })
+  }
+
   return (
     <Card className="lg:sticky lg:top-8">
       <div className="mb-4 flex items-center justify-between">
@@ -211,14 +228,43 @@ function PhonePreview({ title, questions }) {
           <p className="break-words text-xl font-bold leading-tight">{title || "Untitled form"}</p>
           <p className="mt-2 text-xs text-white/80">Powered by Cortiq Forms</p>
         </div>
-        <div className="max-h-[420px] space-y-3 overflow-y-auto bg-cream p-4">
-          {questions.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted">Add a question to see it here.</p>
-          ) : (
-            questions.map((question, index) => (
-              <PreviewQuestion key={question.id} question={question} index={index} />
-            ))
-          )}
+        <div className="bg-cream p-4">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-line">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-200 motion-reduce:transition-none"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="mt-2 text-center text-xs font-semibold text-muted">
+            {questions.length > 0 ? `${step + 1} of ${questions.length}` : "0 of 0"}
+          </p>
+          <div className="flex min-h-[268px] flex-col justify-center">
+            {question ? (
+              <PreviewQuestion key={question.id} question={question} index={step} />
+            ) : (
+              <p className="text-center text-sm text-muted">Add a question to see it here.</p>
+            )}
+          </div>
+          <div className="mt-3 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => movePreview(-1)}
+              disabled={step === 0 || questions.length === 0}
+              aria-label="Previous preview question"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-all duration-200 hover:border-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+            >
+              <Icon className="h-4 w-4">{leftIcon}</Icon>
+            </button>
+            <button
+              type="button"
+              onClick={() => movePreview(1)}
+              disabled={step >= questions.length - 1 || questions.length === 0}
+              aria-label="Next preview question"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-all duration-200 hover:border-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+            >
+              <Icon className="h-4 w-4">{rightIcon}</Icon>
+            </button>
+          </div>
         </div>
       </div>
     </Card>
@@ -573,26 +619,34 @@ export default function CreatePage() {
                               />
                             </div>
 
-                            <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-3">
                               <div>
-                                <label htmlFor={`type-${question.id}`} className="block text-xs font-bold uppercase tracking-wide text-muted">
-                                  Type
-                                </label>
-                                <select
-                                  id={`type-${question.id}`}
-                                  value={question.type}
-                                  onChange={(event) => changeType(question.id, event.target.value)}
-                                  className="mt-2 min-h-12 w-full rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink transition-all duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none"
-                                >
-                                  {TYPE_META.map((meta) => (
-                                    <option key={meta.value} value={meta.value}>
-                                      {meta.label}
-                                    </option>
-                                  ))}
-                                </select>
+                                <p className="text-xs font-bold uppercase tracking-wide text-muted">Type</p>
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  {TYPE_META.map((meta) => {
+                                    const active = question.type === meta.value
+                                    return (
+                                      <button
+                                        key={meta.value}
+                                        type="button"
+                                        onClick={() => changeType(question.id, meta.value)}
+                                        aria-label={`Change question type to ${meta.label}`}
+                                        aria-pressed={active}
+                                        className={`flex min-h-12 items-center gap-2 rounded-2xl border px-3 text-sm font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                                          active
+                                            ? "border-accent bg-accent-soft text-accent-strong"
+                                            : "border-line bg-surface text-muted hover:border-accent hover:text-accent-strong"
+                                        }`}
+                                      >
+                                        <Icon className="h-4 w-4">{meta.icon}</Icon>
+                                        <span>{meta.label}</span>
+                                      </button>
+                                    )
+                                  })}
+                                </div>
                               </div>
 
-                              <div className="flex items-end gap-2">
+                              <div className="flex items-center gap-2">
                                 <label className="flex min-h-12 flex-1 items-center gap-2 text-sm font-semibold text-ink">
                                   <input
                                     type="checkbox"
@@ -602,7 +656,7 @@ export default function CreatePage() {
                                   />
                                   Required
                                 </label>
-                                <div className="flex gap-1">
+                                <div className="flex gap-1 lg:hidden">
                                   <button
                                     type="button"
                                     onClick={() => moveQuestion(index, -1)}
