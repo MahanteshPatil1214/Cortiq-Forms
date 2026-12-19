@@ -16,6 +16,8 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-plus-jakarta)", "var(--font-noto-devanagari)", "system-ui", "sans-serif"],
+        display: ["var(--font-fraunces)", "var(--font-noto-serif-devanagari)", "Georgia", "serif"],
+        "display-hi": ["var(--font-noto-serif-devanagari)", "var(--font-fraunces)", "serif"],
       },
       borderRadius: {
         "2xl": "1.25rem",
