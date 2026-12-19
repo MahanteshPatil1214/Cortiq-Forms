@@ -1,69 +1,53 @@
 import {
-  Fraunces,
+  Bricolage_Grotesque,
+  Hind,
   Noto_Sans_Bengali,
-  Noto_Sans_Devanagari,
   Noto_Sans_Tamil,
-  Noto_Serif_Devanagari,
-  Plus_Jakarta_Sans,
 } from "next/font/google"
 
 import "./globals.css"
 
-const jakarta = Plus_Jakarta_Sans({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-plus-jakarta",
+  weight: ["500", "800"],
+  variable: "--font-bricolage",
 })
 
-const devanagari = Noto_Sans_Devanagari({
-  subsets: ["devanagari"],
+const hind = Hind({
+  subsets: ["devanagari", "latin"],
   display: "swap",
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-noto-devanagari",
-})
-
-const bengali = Noto_Sans_Bengali({
-  subsets: ["bengali"],
-  display: "swap",
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-sans-bengali",
+  weight: ["400", "600"],
+  variable: "--font-hind",
 })
 
 const tamil = Noto_Sans_Tamil({
   subsets: ["tamil"],
   display: "swap",
-  weight: ["400", "600", "700"],
+  weight: ["700"],
   variable: "--font-noto-sans-tamil",
 })
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
+const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
   display: "swap",
-  style: ["normal", "italic"],
-  variable: "--font-fraunces",
-})
-
-const devanagariDisplay = Noto_Serif_Devanagari({
-  subsets: ["devanagari"],
-  display: "swap",
-  weight: ["400", "600", "700"],
-  variable: "--font-noto-serif-devanagari",
+  weight: ["700"],
+  variable: "--font-noto-sans-bengali",
 })
 
 export const metadata = {
-  title: "Cortiq — Forms that feel like a conversation",
-  description: "One question at a time, in the language people think in.",
+  title: "Cortiq Forms: forms that ask first",
+  description:
+    "Cortiq Forms is an Indian form builder where people answer one question at a time, in the language they think in.",
 }
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${devanagari.variable} ${bengali.variable} ${tamil.variable} ${fraunces.variable} ${devanagariDisplay.variable}`}
+      className={`${bricolage.variable} ${hind.variable} ${tamil.variable} ${bengali.variable}`}
     >
-      <body className="min-h-screen bg-cream font-sans text-lg leading-relaxed text-ink antialiased">
-        {children}
-      </body>
+      <body className="min-h-screen bg-paper font-sans text-fg antialiased">{children}</body>
     </html>
   )
 }

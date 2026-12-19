@@ -3,9 +3,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
+        indigo: "rgb(var(--indigo) / <alpha-value>)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        marigold: "rgb(var(--marigold) / <alpha-value>)",
+        rani: "rgb(var(--rani) / <alpha-value>)",
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        fg: "rgb(var(--fg) / <alpha-value>)",
+        mut: "rgb(var(--mut) / <alpha-value>)",
         cream: "rgb(var(--color-cream) / <alpha-value>)",
         surface: "rgb(var(--color-surface) / <alpha-value>)",
-        ink: "rgb(var(--color-ink) / <alpha-value>)",
         muted: "rgb(var(--color-muted) / <alpha-value>)",
         line: "rgb(var(--color-line) / <alpha-value>)",
         accent: {
@@ -15,9 +21,8 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-plus-jakarta)", "var(--font-noto-devanagari)", "system-ui", "sans-serif"],
-        display: ["var(--font-fraunces)", "var(--font-noto-serif-devanagari)", "Georgia", "serif"],
-        "display-hi": ["var(--font-noto-serif-devanagari)", "var(--font-fraunces)", "serif"],
+        sans: ["var(--font-hind)", "system-ui", "sans-serif"],
+        display: ["var(--font-bricolage)", "var(--font-hind)", "sans-serif"],
       },
       borderRadius: {
         "2xl": "1.25rem",
