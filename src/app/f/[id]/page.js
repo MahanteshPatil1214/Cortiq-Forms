@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useReducer, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 
 import Button from "../../../components/ui/Button"
 import Card from "../../../components/ui/Card"
 import Input from "../../../components/ui/Input"
+import { responsePayload, submitReducer } from "../../../lib/responseSubmit.mjs"
 import { supabase } from "../../../lib/supabase"
 
 const DEVANAGARI = /[\u0900-\u097F]/
@@ -52,7 +53,12 @@ export default function PublicFormPage() {
   const [answers, setAnswers] = useState({})
   const [hint, setHint] = useState("")
   const [direction, setDirection] = useState("forward")
+  const [submitState, dispatchSubmit] = useReducer(submitReducer, {
+    status: "idle",
+    error: "",
+  })
   const timerRef = useRef(null)
+  const submitLockRef = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -167,9 +173,33 @@ export default function PublicFormPage() {
     setHint("")
   }
 
-  function submit() {
+  async function submit() {
+    if (submitLockRef.current || phase === "done" || submitState.status === "submitting") return
+
     clearTimeout(timerRef.current)
-    setPhase("done")
+    submitLockRef.current = true
+    dispatchSubmit({ type: submitState.status === "error" ? "retry" : "start" })
+
+    try {
+      const { error } = await supabase.from("responses").insert(responsePayload(id, answers))
+      if (error) {
+        dispatchSubmit({
+          type: "failure",
+          message: "We couldn't save your answers just yet. Please try again.",
+        })
+        return
+      }
+
+      dispatchSubmit({ type: "success" })
+      setPhase("done")
+    } catch {
+      dispatchSubmit({
+        type: "failure",
+        message: "We couldn't reach the server. Please check your connection and try again.",
+      })
+    } finally {
+      submitLockRef.current = false
+    }
   }
 
   if (status === "loading") {
@@ -403,7 +433,8 @@ export default function PublicFormPage() {
                       <button
                         type="button"
                         onClick={() => editFromReview(index)}
-                        className="shrink-0 rounded-xl px-3 py-2 text-sm font-semibold text-accent-strong transition-all duration-200 hover:bg-accent-soft motion-reduce:transition-none"
+                        disabled={submitState.status === "submitting"}
+                        className="shrink-0 rounded-xl px-3 py-2 text-sm font-semibold text-accent-strong transition-all duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
                       >
                         Edit
                       </button>
@@ -411,6 +442,15 @@ export default function PublicFormPage() {
                   </Card>
                 ))}
               </div>
+
+              {submitState.status === "error" && (
+                <div role="alert" className="rounded-2xl bg-accent-soft px-4 py-4">
+                  <p className="text-base font-semibold text-ink">{submitState.error}</p>
+                  <Button onClick={submit} className="mt-3">
+                    Try again
+                  </Button>
+                </div>
+              )}
             </div>
           )}
 
@@ -432,7 +472,7 @@ export default function PublicFormPage() {
             <Button
               variant="ghost"
               onClick={handleBack}
-              disabled={phase === "form" && step === 0}
+              disabled={(phase === "form" && step === 0) || submitState.status === "submitting"}
               className={phase === "form" && step === 0 ? "invisible" : ""}
             >
               Back
@@ -442,7 +482,18 @@ export default function PublicFormPage() {
                 {step === questions.length - 1 ? "Review" : "Next"}
               </Button>
             )}
-            {phase === "review" && <Button onClick={submit}>Submit</Button>}
+            {phase === "review" &&
+              (submitState.status === "submitting" ? (
+                <Button disabled aria-busy="true">
+                  <span
+                    aria-hidden="true"
+                    className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
+                  />
+                  Submitting…
+                </Button>
+              ) : (
+                <Button onClick={submit}>Submit</Button>
+              ))}
           </div>
         )}
       </div>
