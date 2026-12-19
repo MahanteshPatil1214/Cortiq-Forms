@@ -1,14 +1,14 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 
-import { heroCopy, marqueeItems } from "../src/lib/landingCopy.mjs"
+import { heroCopy, langForText, marqueeItems } from "../src/lib/landingCopy.mjs"
 
 test("English hero copy keeps the emphasized word", () => {
   const copy = heroCopy("en")
 
   assert.equal(copy.lead, "Forms that feel like a ")
-  assert.equal(copy.emphasis, "conversation")
-  assert.equal(copy.tail, ".")
+  assert.equal(copy.emphasis, "conversation.")
+  assert.equal(copy.tail, "")
 })
 
 test("Hindi hero copy uses the Devanagari headline", () => {
@@ -16,6 +16,14 @@ test("Hindi hero copy uses the Devanagari headline", () => {
 
   assert.equal(copy.lead, "फ़ॉर्म जो ")
   assert.equal(copy.emphasis, "बातचीत जैसे लगें।")
+})
+
+test("script detection assigns language attributes", () => {
+  assert.equal(langForText("What's your name?"), "en")
+  assert.equal(langForText("आपका नाम क्या है?"), "hi")
+  assert.equal(langForText("तुमचे नाव काय?"), "mr")
+  assert.equal(langForText("உங்கள் பெயர் என்ன?"), "ta")
+  assert.equal(langForText("আপনার নাম কি?"), "bn")
 })
 
 test("marquee includes Hindi Tamil and Bengali questions", () => {

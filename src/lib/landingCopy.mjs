@@ -11,11 +11,19 @@ export function heroCopy(lang) {
 
   return {
     lead: "Forms that feel like a ",
-    emphasis: "conversation",
-    tail: ".",
+    emphasis: "conversation.",
+    tail: "",
     sub: "One question at a time. In the language people think in. Built for the phones people actually have.",
     hint: "Try it — 20 seconds",
   }
+}
+
+export function langForText(text) {
+  if (/[\u0B80-\u0BFF]/.test(text)) return "ta"
+  if (/[\u0980-\u09FF]/.test(text)) return "bn"
+  if (text === "तुमचे नाव काय?") return "mr"
+  if (/[\u0900-\u097F]/.test(text)) return "hi"
+  return "en"
 }
 
 export function marqueeItems() {

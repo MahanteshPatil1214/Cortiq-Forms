@@ -1,6 +1,8 @@
 import {
   Fraunces,
+  Noto_Sans_Bengali,
   Noto_Sans_Devanagari,
+  Noto_Sans_Tamil,
   Noto_Serif_Devanagari,
   Plus_Jakarta_Sans,
 } from "next/font/google"
@@ -18,6 +20,20 @@ const devanagari = Noto_Sans_Devanagari({
   display: "swap",
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-devanagari",
+})
+
+const bengali = Noto_Sans_Bengali({
+  subsets: ["bengali"],
+  display: "swap",
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-sans-bengali",
+})
+
+const tamil = Noto_Sans_Tamil({
+  subsets: ["tamil"],
+  display: "swap",
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-sans-tamil",
 })
 
 const fraunces = Fraunces({
@@ -43,7 +59,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${devanagari.variable} ${fraunces.variable} ${devanagariDisplay.variable}`}
+      className={`${jakarta.variable} ${devanagari.variable} ${bengali.variable} ${tamil.variable} ${fraunces.variable} ${devanagariDisplay.variable}`}
     >
       <body className="min-h-screen bg-cream font-sans text-lg leading-relaxed text-ink antialiased">
         {children}

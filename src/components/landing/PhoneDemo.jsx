@@ -70,8 +70,8 @@ export default function PhoneDemo({ lang }) {
   const progress = done ? 100 : ((step + 1) / copy.questions.length) * 100
 
   return (
-    <div className="phone-float mx-auto w-[288px] max-w-full">
-      <div className="rounded-[2.5rem] border-[10px] border-ink bg-surface p-2 shadow-lift">
+    <div className="phone-float mx-auto w-[360px] max-w-[88vw]">
+      <div className="phone-shadow rounded-[2.5rem] border-[10px] border-ink bg-surface p-2">
         <div className="flex h-5 items-center justify-center rounded-t-3xl bg-ink">
           <span className="h-1.5 w-10 rounded-full bg-surface/30" />
         </div>
@@ -83,7 +83,7 @@ export default function PhoneDemo({ lang }) {
           </p>
         </div>
 
-        <div className="min-h-[400px] bg-cream px-5 py-6">
+        <div className="min-h-[480px] bg-cream px-5 py-6">
           <div className="h-1 w-full overflow-hidden rounded-full bg-line">
             <div
               className="h-full w-full origin-left rounded-full bg-accent transition-transform duration-200 motion-reduce:transition-none"
@@ -94,7 +94,7 @@ export default function PhoneDemo({ lang }) {
             {done ? copy.thanks : `${step + 1} of ${copy.questions.length}`}
           </p>
 
-          <div key={done ? "done" : step} className="animate-step-in flex min-h-[272px] flex-col justify-center">
+          <div key={done ? "done" : step} className="animate-step-in flex min-h-[340px] flex-col justify-center">
             {done ? (
               <div className="text-center">
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
@@ -121,7 +121,7 @@ export default function PhoneDemo({ lang }) {
               <>
                 <p
                   lang={lang === "hi" ? "hi" : undefined}
-                  className={`text-2xl font-semibold leading-snug text-ink ${lang === "hi" ? "font-display-hi" : "font-display"}`}
+                  className={`text-3xl font-semibold leading-snug text-ink ${lang === "hi" ? "font-display-hi" : "font-display"}`}
                 >
                   {question.prompt}
                 </p>
