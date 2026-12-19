@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-cream: 250 247 241;
+  --color-surface: 255 255 255;
+  --color-ink: 28 26 24;
+  --color-muted: 105 99 91;
+  --color-line: 232 225 215;
+  --color-accent: 231 92 74;
+  --color-accent-strong: 200 63 47;
+  --color-accent-soft: 255 235 230;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: rgb(var(--color-cream));
+    color: rgb(var(--color-ink));
+    font-family: var(--font-plus-jakarta), var(--font-noto-devanagari), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: rgb(var(--color-accent) / 0.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
