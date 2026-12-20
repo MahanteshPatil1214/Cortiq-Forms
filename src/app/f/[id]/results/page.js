@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 
 import AppHeader from "../../../../components/ui/AppHeader"
 import Button from "../../../../components/ui/Button"
@@ -103,40 +103,64 @@ function RatingBars({ data }) {
 
 export default function ResultsPage() {
   const { id } = useParams()
+  const router = useRouter()
   const [data, setData] = useState(null)
+  const [access, setAccess] = useState("loading")
   const [source, setSource] = useState({ title: "", questions: [], rows: [] })
 
   useEffect(() => {
     let active = true
 
     async function loadResponses() {
-      const [{ data: rows, error: rowsError }, { data: form }] = await Promise.all([
-        supabase
-          .from("responses")
-          .select("*")
-          .eq("form_id", id)
-          .order("created_at", { ascending: false }),
-        supabase.from("forms").select("title, questions").eq("id", id).single(),
-      ])
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (!active) return
+
+      if (!user) {
+        router.replace(`/login?next=${encodeURIComponent(`/f/${id}/results`)}`)
+        return
+      }
+
+      const { data: form, error: formError } = await supabase
+        .from("forms")
+        .select("title, questions, owner_id")
+        .eq("id", id)
+        .single()
+
+      if (!active) return
+
+      if (formError || !form || form.owner_id !== user.id) {
+        setAccess("forbidden")
+        return
+      }
+
+      const { data: rows, error: rowsError } = await supabase
+        .from("responses")
+        .select("*")
+        .eq("form_id", id)
+        .order("created_at", { ascending: false })
 
       if (!active) return
       const safeRows = rowsError ? [] : rows || []
       setSource({
-        title: form?.title || "form",
-        questions: form?.questions || [],
+        title: form.title || "form",
+        questions: form.questions || [],
         rows: safeRows,
       })
       setData(buildResults(safeRows))
+      setAccess("allowed")
     }
 
     loadResponses().catch(() => {
-      if (active) setData(buildResults([]))
+      if (active) setAccess("forbidden")
     })
 
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, router])
 
   function exportCsv() {
     const blob = new Blob([buildCsv(source.questions, source.rows)], {
@@ -152,7 +176,29 @@ export default function ResultsPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
-  if (!data) {
+  if (access === "forbidden") {
+    return (
+      <div className="min-h-screen bg-paper text-fg">
+        <AppHeader />
+        <main className="mx-auto flex min-h-[calc(100vh-4.25rem)] max-w-lg items-center justify-center px-4">
+          <Card className="w-full p-8 text-center">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Private results</p>
+            <h1 className="mt-2 font-display text-2xl font-extrabold text-ink">
+              This page is only for the form owner
+            </h1>
+            <p className="mt-2 text-sm text-mut">
+              Sign in with the account that created this form to view its responses.
+            </p>
+            <Link href="/forms" className="btn mt-6 px-5 py-2.5 text-sm">
+              Back to my forms
+            </Link>
+          </Card>
+        </main>
+      </div>
+    )
+  }
+
+  if (access === "loading" || !data) {
     return (
       <div className="min-h-screen bg-paper text-fg">
         <AppHeader />

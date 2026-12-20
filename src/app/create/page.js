@@ -2,11 +2,13 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 import BrandMark from "../../components/ui/BrandMark"
 import Button from "../../components/ui/Button"
 import Card from "../../components/ui/Card"
 import Input from "../../components/ui/Input"
+import UserMenu from "../../components/ui/UserMenu"
 import { supabase } from "../../lib/supabase"
 
 function Icon({ children, className = "h-5 w-5" }) {
@@ -280,6 +282,7 @@ function PhonePreview({ title, questions }) {
 }
 
 export default function CreatePage() {
+  const router = useRouter()
   const [title, setTitle] = useState("Untitled form")
   const [questions, setQuestions] = useState(() => [makeQuestion("short", "q-1")])
   const [openQuestionId, setOpenQuestionId] = useState("q-1")
@@ -422,9 +425,18 @@ export default function CreatePage() {
     setCopyError("")
 
     try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+
+      if (!user) {
+        router.push("/login?next=/create")
+        return
+      }
+
       const { data, error } = await supabase
         .from("forms")
-        .insert({ title, questions })
+        .insert({ title, questions, owner_id: user.id })
         .select("id")
         .single()
 
@@ -497,6 +509,7 @@ export default function CreatePage() {
             >
               My forms
             </Link>
+            <UserMenu />
             <Button
               variant="primary"
               onClick={publishForm}

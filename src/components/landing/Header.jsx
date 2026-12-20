@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import BrandMark from "../ui/BrandMark"
+import UserMenu from "../ui/UserMenu"
 import LanguageToggle from "./LanguageToggle"
 
 export default function Header({ lang, copy }) {
@@ -30,6 +31,7 @@ export default function Header({ lang, copy }) {
 
         <div className="flex items-center gap-3">
           <LanguageToggle lang={lang} copy={copy} />
+          <UserMenu lang={lang} />
           <Link href="/create" className="btn px-4 py-2 text-sm">
             {copy.top}
           </Link>

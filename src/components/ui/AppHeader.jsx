@@ -1,6 +1,7 @@
 import Link from "next/link"
 
 import BrandMark from "./BrandMark"
+import UserMenu from "./UserMenu"
 
 export default function AppHeader({ active = "", rightSlot = null }) {
   const navItems = [
@@ -37,6 +38,7 @@ export default function AppHeader({ active = "", rightSlot = null }) {
 
         <div className="flex items-center gap-3">
           {rightSlot}
+          <UserMenu />
           <Link href="/create" className="btn px-4 py-2 text-sm">
             Start a form
           </Link>
