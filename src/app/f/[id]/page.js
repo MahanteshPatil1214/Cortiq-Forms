@@ -262,7 +262,7 @@ export default function PublicFormPage() {
         </div>
 
         <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-mut sm:px-6">
-          <span className="truncate text-ink">{title}</span>
+          <span className="truncate font-georgia text-ink">{title}</span>
           <span className="shrink-0 rounded-full border border-line bg-cream px-3 py-0.5 text-sm font-semibold text-ink">
             {phase === "form" ? `${step + 1} of ${questions.length}` : phase === "review" ? "Review" : "Done"}
           </span>
@@ -282,7 +282,7 @@ export default function PublicFormPage() {
                 <p
                   lang={isHindi(formDescription) ? "hi" : undefined}
                   className={`rounded-xl border border-line bg-cream px-4 py-3 text-base text-mut ${
-                    isHindi(formDescription) ? "font-devanagari leading-[1.5]" : "leading-relaxed"
+                    isHindi(formDescription) ? "font-devanagari leading-[1.5]" : "font-georgia leading-relaxed"
                   }`}
                 >
                   {formDescription}
@@ -292,8 +292,8 @@ export default function PublicFormPage() {
                 <p className="text-sm font-medium text-mut">Question {step + 1}</p>
                 <h1
                   lang={questionHindi ? "hi" : undefined}
-                  className={`mt-2 break-words font-display text-[26px] text-ink sm:text-[32px] ${
-                    questionHindi ? "font-devanagari leading-[1.5]" : "leading-[1.25]"
+                  className={`mt-2 break-words text-[26px] text-ink sm:text-[32px] ${
+                    questionHindi ? "font-devanagari leading-[1.5]" : "font-georgia leading-[1.25]"
                   }`}
                 >
                   {question.text || "Untitled question"}
@@ -303,7 +303,7 @@ export default function PublicFormPage() {
                   <p
                     lang={isHindi(question.description) ? "hi" : undefined}
                     className={`mt-2 break-words text-base text-mut ${
-                      isHindi(question.description) ? "font-devanagari leading-[1.5]" : "leading-relaxed"
+                      isHindi(question.description) ? "font-devanagari leading-[1.5]" : "font-georgia leading-relaxed"
                     }`}
                   >
                     {question.description}
@@ -489,7 +489,9 @@ export default function PublicFormPage() {
                         <p className="text-sm font-medium text-mut">Question {index + 1}</p>
                         <p
                           lang={isHindi(item.text) ? "hi" : undefined}
-                          className="mt-1 break-words text-base font-semibold text-ink"
+                          className={`mt-1 break-words text-base font-semibold text-ink ${
+                            isHindi(item.text) ? "font-devanagari" : "font-georgia"
+                          }`}
                         >
                           {item.text || "Untitled question"}
                         </p>

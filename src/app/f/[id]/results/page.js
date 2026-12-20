@@ -189,7 +189,7 @@ export default function ResultsPage() {
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-sm font-medium text-mut">Results</p>
-              <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">
+              <h1 className="mt-1 font-georgia text-3xl font-bold tracking-tight text-ink sm:text-4xl">
                 {source.title && source.title !== "form" ? source.title : "Form responses"}
               </h1>
             </div>
@@ -421,7 +421,7 @@ export default function ResultsPage() {
                   return (
                     <div key={question.id || index} className="rounded-xl border border-line bg-cream p-4">
                       <p className="text-sm font-medium text-mut">Question {index + 1}</p>
-                      <p className="mt-1 text-base font-semibold text-ink">
+                      <p className="mt-1 font-georgia text-base font-semibold text-ink">
                         {question.text || "Untitled question"}
                       </p>
                       <p className="mt-2 break-words text-base text-mut">{display}</p>

@@ -156,9 +156,8 @@ function FormsWorkspace() {
               type="button"
               onClick={() => setLang("en")}
               aria-pressed={lang === "en"}
-              className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
-                lang === "en" ? "bg-ink text-white" : "text-mut hover:text-ink"
-              }`}
+              className={`min-h-[34px] rounded-full px-2.5 transition-colors ${lang === "en" ? "bg-ink text-white" : "text-mut hover:text-ink"
+                }`}
             >
               EN
             </button>
@@ -167,9 +166,8 @@ function FormsWorkspace() {
               lang="hi"
               onClick={() => setLang("hi")}
               aria-pressed={lang === "hi"}
-              className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
-                lang === "hi" ? "bg-ink text-white" : "text-mut hover:text-ink"
-              }`}
+              className={`min-h-[34px] rounded-full px-2.5 transition-colors ${lang === "hi" ? "bg-ink text-white" : "text-mut hover:text-ink"
+                }`}
             >
               हि
             </button>
@@ -251,11 +249,11 @@ function FormsWorkspace() {
                 <Card key={form.id} className="p-5">
                   <div className="space-y-4">
                     <div className="min-w-0">
-                      <h2 className="truncate font-display text-2xl text-ink">
+                      <h2 className="truncate font-georgia text-2xl font-bold text-ink">
                         {form.title || "Untitled form"}
                       </h2>
                       {formDescription && (
-                        <p className="mt-1 line-clamp-1 text-sm text-mut">{formDescription}</p>
+                        <p className="mt-1 line-clamp-1 font-georgia text-sm text-mut">{formDescription}</p>
                       )}
                       <p className="mt-1 text-sm font-medium text-mut">
                         {qCount} {qCount === 1 ? "question" : "questions"} · {rCount}{" "}

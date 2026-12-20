@@ -20,6 +20,7 @@ module.exports = {
       fontFamily: {
         sans: ["var(--font-dm-sans)", "var(--font-noto-devanagari)", "system-ui", "sans-serif"],
         display: ["var(--font-instrument-serif)", "Georgia", "serif"],
+        georgia: ["Georgia", "var(--font-noto-devanagari)", "serif"],
         devanagari: ["var(--font-noto-devanagari)", "var(--font-dm-sans)", "sans-serif"],
       },
       borderRadius: {

@@ -153,12 +153,12 @@ function PreviewQuestion({ question, index }) {
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
-      <p className="font-display text-lg font-bold leading-snug text-fg">
+      <p className="font-georgia text-lg font-bold leading-snug text-fg">
         {index + 1}. {question.text || "Untitled question"}
         {question.required && <span className="ml-1 text-accent">*</span>}
       </p>
       {question.description && question.description.trim() !== "" && (
-        <p className="mt-1.5 text-sm leading-relaxed text-mut">{question.description}</p>
+        <p className="mt-1.5 font-georgia text-sm leading-relaxed text-mut">{question.description}</p>
       )}
       <div className="mt-4">
 
@@ -240,7 +240,7 @@ function PreviewSheet({ open, title, description, questions, onClose }) {
       <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-6">
         <div className="min-w-0">
           <p className="text-sm font-medium text-mut">Preview</p>
-          <p className="truncate font-display text-xl text-ink">{title || "Untitled form"}</p>
+          <p className="truncate font-georgia text-xl text-ink">{title || "Untitled form"}</p>
         </div>
         <button
           type="button"
@@ -261,7 +261,7 @@ function PreviewSheet({ open, title, description, questions, onClose }) {
       <div className="flex flex-1 flex-col justify-center overflow-y-auto px-4 py-6 sm:px-6">
         <div className="mx-auto w-full max-w-xl space-y-4">
           {description && description.trim() !== "" && step === 0 && (
-            <p className="rounded-xl border border-line bg-cream px-4 py-3 text-sm leading-relaxed text-mut">
+            <p className="rounded-xl border border-line bg-cream px-4 py-3 font-georgia text-sm leading-relaxed text-mut">
               {description}
             </p>
           )}
@@ -534,7 +534,7 @@ export default function CreatePage() {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Untitled form"
-              className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 font-display text-2xl text-ink transition-colors hover:border-line focus:border-ink focus:bg-white focus:outline-none"
+              className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-2 py-1.5 font-georgia text-xl font-bold text-ink transition-colors hover:border-line focus:border-ink focus:bg-white focus:outline-none sm:text-2xl"
             />
           </div>
 
@@ -612,7 +612,7 @@ export default function CreatePage() {
                     value={formDescription}
                     onChange={(event) => setFormDescription(event.target.value)}
                     placeholder="Explain what this form is for so respondents know why you are asking"
-                    className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted transition-colors duration-150 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 motion-reduce:transition-none"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 font-georgia text-base text-ink placeholder:font-sans placeholder:text-muted transition-colors duration-150 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 motion-reduce:transition-none"
                   />
                 </Card>
 
@@ -726,7 +726,7 @@ export default function CreatePage() {
                                   value={question.text}
                                   onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
                                   placeholder="Enter your question"
-                                  className="mt-1.5 min-h-[48px] rounded-xl text-base font-medium"
+                                  className="mt-1.5 min-h-[48px] rounded-xl font-georgia text-base font-medium placeholder:font-sans"
                                 />
                               </div>
 
@@ -744,7 +744,7 @@ export default function CreatePage() {
                                     patchQuestion(question.id, { description: event.target.value })
                                   }
                                   placeholder="Add a short note or helper text"
-                                  className="mt-1.5 min-h-[48px] rounded-xl text-base"
+                                  className="mt-1.5 min-h-[48px] rounded-xl font-georgia text-base placeholder:font-sans"
                                 />
                               </div>
 
