@@ -1,12 +1,15 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 import AppHeader from "../../components/ui/AppHeader"
 import Button from "../../components/ui/Button"
 import Card from "../../components/ui/Card"
+import DeleteFormDialog from "../../components/ui/DeleteFormDialog"
+import { buildCsv, csvFileName } from "../../lib/csvExport.mjs"
+import { deleteFormCopy } from "../../lib/deleteFormCopy.mjs"
 import { supabase } from "../../lib/supabase"
 
 function questionCount(questions) {
@@ -22,16 +25,23 @@ function questionCount(questions) {
   return 0
 }
 
-export default function FormsPage() {
+function FormsWorkspace() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const initialLang = searchParams.get("lang") === "hi" ? "hi" : "en"
+
+  const [lang, setLang] = useState(initialLang)
   const [status, setStatus] = useState("loading")
-  const [userId, setUserId] = useState(null)
   const [forms, setForms] = useState([])
   const [counts, setCounts] = useState({})
   const [copiedId, setCopiedId] = useState(null)
-  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
-  const [deletingId, setDeletingId] = useState(null)
+  const [openMenuId, setOpenMenuId] = useState(null)
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [deletedBanner, setDeletedBanner] = useState(searchParams.get("deleted") === "1")
   const [error, setError] = useState("")
+
+  const dCopy = deleteFormCopy(lang)
+  const textLang = lang === "hi" ? "hi" : undefined
 
   useEffect(() => {
     let active = true
@@ -47,8 +57,6 @@ export default function FormsPage() {
         router.replace("/login?next=/forms")
         return
       }
-
-      setUserId(user.id)
 
       const { data: rows, error: formsError } = await supabase
         .from("forms")
@@ -111,31 +119,76 @@ export default function FormsPage() {
     }
   }
 
-  async function deleteForm(formId) {
-    if (!userId) return
-    setDeletingId(formId)
-    setError("")
+  async function downloadFormCsv(form) {
+    const { data: rows } = await supabase
+      .from("responses")
+      .select("*")
+      .eq("form_id", form.id)
+      .order("created_at", { ascending: false })
+
+    const blob = new Blob([buildCsv(form.questions || [], rows || [], lang)], {
+      type: "text/csv;charset=utf-8",
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = csvFileName(form.title || "form")
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return false
 
     const { error: deleteError } = await supabase
       .from("forms")
       .delete()
-      .eq("id", formId)
-      .eq("owner_id", userId)
+      .eq("id", deleteTarget.id)
 
-    setDeletingId(null)
-    setConfirmDeleteId(null)
+    if (deleteError) return false
 
-    if (deleteError) {
-      setError("Could not delete this form. Please try again.")
-      return
-    }
-
-    setForms((current) => current.filter((item) => item.id !== formId))
+    setForms((current) => current.filter((item) => item.id !== deleteTarget.id))
+    setDeleteTarget(null)
+    setDeletedBanner(true)
+    return true
   }
 
   return (
     <div className="min-h-screen bg-cream/50 text-ink">
-      <AppHeader active="forms" />
+      <AppHeader
+        active="forms"
+        rightSlot={
+          <div
+            className="inline-flex items-center rounded-full border border-line bg-cream p-0.5 text-xs font-semibold"
+            role="group"
+            aria-label="Switch language"
+          >
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              aria-pressed={lang === "en"}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                lang === "en" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+              }`}
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              lang="hi"
+              onClick={() => setLang("hi")}
+              aria-pressed={lang === "hi"}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                lang === "hi" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+              }`}
+            >
+              हिन्दी
+            </button>
+          </div>
+        }
+      />
 
       <main className="mx-auto max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -152,6 +205,24 @@ export default function FormsPage() {
             Create a form
           </Link>
         </div>
+
+        {deletedBanner && (
+          <div
+            role="status"
+            lang={textLang}
+            className="mt-6 flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"
+          >
+            <span>{dCopy.deletedNotice}</span>
+            <button
+              type="button"
+              onClick={() => setDeletedBanner(false)}
+              aria-label="Dismiss notice"
+              className="rounded-md px-2 py-0.5 text-xs hover:bg-emerald-100"
+            >
+              ✕
+            </button>
+          </div>
+        )}
 
         {error && (
           <p
@@ -193,24 +264,58 @@ export default function FormsPage() {
                   ? `Please fill this form: ${window.location.origin}/f/${form.id}`
                   : `Please fill this form: /f/${form.id}`
               const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`
-              const isConfirming = confirmDeleteId === form.id
-              const isDeleting = deletingId === form.id
+              const menuOpen = openMenuId === form.id
 
               return (
                 <Card key={form.id} className="p-5 sm:p-6">
                   <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="min-w-0">
-                      <h2 className="truncate font-display text-xl font-bold text-ink">
-                        {form.title || "Untitled form"}
-                      </h2>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-mut">
-                        <span>
-                          {qCount} {qCount === 1 ? "question" : "questions"}
-                        </span>
-                        <span className="text-line">•</span>
-                        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-accent">
-                          {rCount} {rCount === 1 ? "response" : "responses"}
-                        </span>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h2 className="truncate font-display text-xl font-bold text-ink">
+                          {form.title || "Untitled form"}
+                        </h2>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs font-semibold text-mut">
+                          <span>
+                            {qCount} {qCount === 1 ? "question" : "questions"}
+                          </span>
+                          <span className="text-line">•</span>
+                          <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-accent">
+                            {rCount} {rCount === 1 ? "response" : "responses"}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Mobile overflow menu */}
+                      <div className="relative sm:hidden">
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenuId(menuOpen ? null : form.id)}
+                          aria-haspopup="menu"
+                          aria-expanded={menuOpen}
+                          aria-label={dCopy.moreActions}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-sm font-bold text-ink"
+                        >
+                          ⋯
+                        </button>
+                        {menuOpen && (
+                          <div
+                            role="menu"
+                            className="absolute right-0 z-20 mt-1.5 w-40 rounded-xl border border-line bg-white p-1.5 shadow-soft"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              lang={textLang}
+                              onClick={() => {
+                                setOpenMenuId(null)
+                                setDeleteTarget(form)
+                              }}
+                              className="flex w-full items-center rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                            >
+                              {dCopy.deleteAction}
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -242,35 +347,14 @@ export default function FormsPage() {
                       >
                         View results
                       </Link>
-
-                      {isConfirming ? (
-                        <div className="flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 p-1">
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => deleteForm(form.id)}
-                            className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
-                          >
-                            {isDeleting ? "Deleting…" : "Confirm delete"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isDeleting}
-                            onClick={() => setConfirmDeleteId(null)}
-                            className="rounded-md px-2.5 py-1.5 text-xs font-semibold text-mut hover:bg-white hover:text-ink"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(form.id)}
-                          className="inline-flex min-h-10 items-center justify-center rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:border-rose-200 hover:bg-rose-50"
-                        >
-                          Delete
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        lang={textLang}
+                        onClick={() => setDeleteTarget(form)}
+                        className="hidden min-h-10 items-center justify-center rounded-lg border border-line bg-white px-3.5 py-2 text-xs font-semibold text-rose-600 transition-colors hover:border-rose-200 hover:bg-rose-50 sm:inline-flex"
+                      >
+                        {dCopy.deleteAction}
+                      </button>
                     </div>
                   </div>
                 </Card>
@@ -279,6 +363,24 @@ export default function FormsPage() {
           </div>
         )}
       </main>
+
+      <DeleteFormDialog
+        open={Boolean(deleteTarget)}
+        formTitle={deleteTarget?.title}
+        responseCount={deleteTarget ? counts[deleteTarget.id] || 0 : 0}
+        lang={lang}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        onDownloadCsv={deleteTarget ? () => downloadFormCsv(deleteTarget) : null}
+      />
     </div>
+  )
+}
+
+export default function FormsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-cream/50" />}>
+      <FormsWorkspace />
+    </Suspense>
   )
 }

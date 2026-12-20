@@ -7,7 +7,9 @@ import { useParams, useRouter } from "next/navigation"
 import AppHeader from "../../../../components/ui/AppHeader"
 import Button from "../../../../components/ui/Button"
 import Card from "../../../../components/ui/Card"
+import DeleteFormDialog from "../../../../components/ui/DeleteFormDialog"
 import { buildCsv, csvFileName } from "../../../../lib/csvExport.mjs"
+import { deleteFormCopy } from "../../../../lib/deleteFormCopy.mjs"
 import { buildResults, parseQuestions, resultsLabels } from "../../../../lib/resultsData.mjs"
 import { supabase } from "../../../../lib/supabase"
 
@@ -106,6 +108,8 @@ export default function ResultsPage() {
   const router = useRouter()
   const [lang, setLang] = useState("en")
   const [selectedId, setSelectedId] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [access, setAccess] = useState("loading")
   const [source, setSource] = useState({ title: "", questions: [], rows: [] })
 
@@ -178,6 +182,21 @@ export default function ResultsPage() {
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
+  async function handleConfirmDelete() {
+    const { error: deleteError } = await supabase
+      .from("forms")
+      .delete()
+      .eq("id", id)
+
+    if (deleteError) return false
+
+    const params = new URLSearchParams({ deleted: "1" })
+    if (lang === "hi") params.set("lang", "hi")
+    router.push(`/forms?${params.toString()}`)
+    router.refresh()
+    return true
+  }
+
   if (access === "forbidden") {
     return (
       <div className="min-h-screen bg-paper text-fg">
@@ -222,6 +241,7 @@ export default function ResultsPage() {
     responses: RESPONSES,
   } = data
   const labels = resultsLabels(lang)
+  const dCopy = deleteFormCopy(lang)
   const selectedResponse = RESPONSES.find((item) => item.id === selectedId) || null
 
   return (
@@ -274,6 +294,39 @@ export default function ResultsPage() {
               >
                 Open form
               </Link>
+              {access === "allowed" && (
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen((current) => !current)}
+                    aria-haspopup="menu"
+                    aria-expanded={menuOpen}
+                    aria-label={dCopy.moreActions}
+                    className="inline-flex min-h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-base font-bold text-fg transition-colors hover:border-slate-300 hover:bg-cream"
+                  >
+                    ⋯
+                  </button>
+                  {menuOpen && (
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-line bg-white p-1.5 shadow-soft"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        lang={lang === "hi" ? "hi" : undefined}
+                        onClick={() => {
+                          setMenuOpen(false)
+                          setDeleteOpen(true)
+                        }}
+                        className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                      >
+                        {dCopy.deleteForm}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </header>
 
@@ -460,6 +513,15 @@ export default function ResultsPage() {
           </div>
         </div>
       )}
+      <DeleteFormDialog
+        open={deleteOpen}
+        formTitle={source.title && source.title !== "form" ? source.title : "Untitled form"}
+        responseCount={source.rows.length}
+        lang={lang}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+        onDownloadCsv={source.rows.length > 0 ? exportCsv : null}
+      />
     </div>
   )
 }
