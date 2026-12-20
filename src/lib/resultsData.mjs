@@ -5,7 +5,19 @@ const SOURCE_COLORS = ["#1D4ED8", "#10B981", "#6366F1", "#F59E0B", "#0EA5E9", "#
 const RATING_COLORS = ["#10B981", "#3B82F6", "#6366F1", "#F59E0B", "#EF4444"]
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-function parseAnswers(value) {
+export function parseQuestions(value) {
+  if (!value) return []
+  if (typeof value === "string") {
+    try {
+      value = JSON.parse(value)
+    } catch {
+      return []
+    }
+  }
+  return Array.isArray(value) ? value : []
+}
+
+export function parseAnswers(value) {
   if (!value) return {}
   if (typeof value === "string") {
     try {
@@ -66,18 +78,81 @@ function sourceOf(row, answers) {
   return typeof source === "string" && source.trim() ? source.trim() : "Direct link"
 }
 
-function nameOf(row, answers) {
-  const name = row.respondent || row.name || answers.name || answers.full_name
-  return typeof name === "string" && name.trim() ? name.trim() : "Anonymous"
-}
-
 function isComplete(answers) {
   const values = Object.values(answers)
   return values.length > 0 && values.every(isAnswered)
 }
 
-export function buildResults(rows) {
-  const entries = (Array.isArray(rows) ? rows : []).map((row) => {
+export function resultsLabels(lang = "en") {
+  if (lang === "hi") {
+    return {
+      respondent: "उत्तरदाता",
+      response: "जवाब",
+    }
+  }
+  return {
+    respondent: "Respondent",
+    response: "Response",
+  }
+}
+
+export function findLabelQuestionId(questions) {
+  const list = parseQuestions(questions)
+  const found = list.find((question) => question?.is_label === true)
+  return found?.id ?? null
+}
+
+export function submissionOrderMap(rows) {
+  const list = Array.isArray(rows) ? rows : []
+  const indexed = list.map((row, index) => {
+    const rawDate = row?.created_at || row?.submitted_at
+    const ms = rawDate ? new Date(rawDate).getTime() : Number.NaN
+    return {
+      row,
+      index,
+      time: Number.isFinite(ms) ? ms : null,
+    }
+  })
+
+  indexed.sort((a, b) => {
+    if (a.time !== null && b.time !== null && a.time !== b.time) {
+      return a.time - b.time
+    }
+    if (a.time !== null && b.time === null) return -1
+    if (a.time === null && b.time !== null) return 1
+    return a.index - b.index
+  })
+
+  const map = new Map()
+  indexed.forEach((item, orderIndex) => {
+    map.set(item.row, orderIndex + 1)
+  })
+  return map
+}
+
+export function respondentLabel(row, questions, orderNumber, lang = "en") {
+  const labelId = findLabelQuestionId(questions)
+  if (labelId !== null) {
+    const answers = parseAnswers(row?.answers)
+    const raw = answers[labelId]
+    if (raw !== undefined && raw !== null && !Array.isArray(raw)) {
+      const trimmed = String(raw).trim()
+      if (trimmed.length > 0) {
+        return trimmed.slice(0, 30)
+      }
+    }
+  }
+
+  const { response } = resultsLabels(lang)
+  return `${response} #${orderNumber}`
+}
+
+export function buildResults(rows, questions = [], lang = "en") {
+  const safeRows = Array.isArray(rows) ? rows : []
+  const parsedQuestions = parseQuestions(questions)
+  const orderMap = submissionOrderMap(safeRows)
+
+  const entries = safeRows.map((row) => {
     const safeRow = row || {}
     const answers = parseAnswers(safeRow.answers)
     return {
@@ -85,6 +160,7 @@ export function buildResults(rows) {
       answers,
       source: sourceOf(safeRow, answers),
       duration: durationOf(safeRow, answers),
+      orderNumber: orderMap.get(row) ?? 1,
     }
   })
 
@@ -151,9 +227,10 @@ export function buildResults(rows) {
     color: RATING_COLORS[index],
   }))
 
-  const responses = entries.map(({ row, answers, source, duration }, index) => ({
+  const responses = entries.map(({ row, answers, source, duration, orderNumber }, index) => ({
     id: row.id || `${row.created_at || index}-${index}`,
-    name: nameOf(row, answers),
+    name: respondentLabel(row, parsedQuestions, orderNumber, lang),
+    answers,
     submitted: formatSubmitted(row.created_at || row.submitted_at),
     source,
     time: formatDuration(duration),

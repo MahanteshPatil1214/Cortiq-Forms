@@ -3,29 +3,55 @@ import assert from "node:assert/strict"
 
 import { buildResults } from "../src/lib/resultsData.mjs"
 
+const questionsWithLabel = [
+  { id: "q1", type: "short", text: "Your name", is_label: true },
+  { id: "q2", type: "rating", text: "Rating" },
+]
+
 const responses = [
-  {
-    id: "r1",
-    created_at: "2026-12-14T10:24:00.000Z",
-    source: "WhatsApp",
-    duration_seconds: 72,
-    answers: { name: "Ananya", q1: "Yes", q2: 5 },
-  },
   {
     id: "r2",
     created_at: "2026-12-15T09:48:00.000Z",
     source: "Direct link",
     duration_seconds: 124,
-    answers: JSON.stringify({ name: "Rohan", q1: "No", q2: 4 }),
+    answers: JSON.stringify({ q1: "   ", q2: 4 }),
+  },
+  {
+    id: "r1",
+    created_at: "2026-12-14T10:24:00.000Z",
+    source: "WhatsApp",
+    duration_seconds: 72,
+    answers: { q1: "  Ananya Sharma  ", q2: 5 },
   },
 ]
 
-test("builds total and table rows from real responses", () => {
-  const result = buildResults(responses)
+test("uses is_label answer trimmed and truncated to 30 chars, and Response #N otherwise", () => {
+  const result = buildResults(responses, questionsWithLabel)
 
   assert.equal(result.stats[0].value, "2")
   assert.equal(result.responses.length, 2)
-  assert.equal(result.responses[0].name, "Ananya")
+  assert.equal(result.responses[0].name, "Response #2")
+  assert.equal(result.responses[1].name, "Ananya Sharma")
+})
+
+test("truncates long is_label answers to 30 characters", () => {
+  const longName = "A".repeat(45)
+  const result = buildResults(
+    [{ id: "r1", created_at: "2026-12-14T10:24:00.000Z", answers: { q1: longName } }],
+    questionsWithLabel,
+  )
+
+  assert.equal(result.responses[0].name, "A".repeat(30))
+})
+
+test("uses Response #N in submission order (oldest = 1) for forms without is_label and supports Hindi", () => {
+  const en = buildResults(responses, [{ id: "q1", type: "short", text: "Name" }], "en")
+  assert.equal(en.responses[0].name, "Response #2")
+  assert.equal(en.responses[1].name, "Response #1")
+
+  const hi = buildResults(responses, [{ id: "q1", type: "short", text: "Name" }], "hi")
+  assert.equal(hi.responses[0].name, "जवाब #2")
+  assert.equal(hi.responses[1].name, "जवाब #1")
 })
 
 test("counts submissions by weekday", () => {
@@ -39,7 +65,7 @@ test("counts submissions by weekday", () => {
 test("groups sources from response rows", () => {
   const { sources } = buildResults(responses)
 
-  assert.equal(sources[0].label, "WhatsApp")
+  assert.equal(sources[0].label, "Direct link")
   assert.equal(sources[0].value, 50)
 })
 

@@ -8,7 +8,7 @@ import AppHeader from "../../../../components/ui/AppHeader"
 import Button from "../../../../components/ui/Button"
 import Card from "../../../../components/ui/Card"
 import { buildCsv, csvFileName } from "../../../../lib/csvExport.mjs"
-import { buildResults } from "../../../../lib/resultsData.mjs"
+import { buildResults, parseQuestions, resultsLabels } from "../../../../lib/resultsData.mjs"
 import { supabase } from "../../../../lib/supabase"
 
 function StatCard({ label, value, note }) {
@@ -104,7 +104,8 @@ function RatingBars({ data }) {
 export default function ResultsPage() {
   const { id } = useParams()
   const router = useRouter()
-  const [data, setData] = useState(null)
+  const [lang, setLang] = useState("en")
+  const [selectedId, setSelectedId] = useState(null)
   const [access, setAccess] = useState("loading")
   const [source, setSource] = useState({ title: "", questions: [], rows: [] })
 
@@ -146,10 +147,9 @@ export default function ResultsPage() {
       const safeRows = rowsError ? [] : rows || []
       setSource({
         title: form.title || "form",
-        questions: form.questions || [],
+        questions: parseQuestions(form.questions),
         rows: safeRows,
       })
-      setData(buildResults(safeRows))
       setAccess("allowed")
     }
 
@@ -162,8 +162,10 @@ export default function ResultsPage() {
     }
   }, [id, router])
 
+  const data = access === "allowed" ? buildResults(source.rows, source.questions, lang) : null
+
   function exportCsv() {
-    const blob = new Blob([buildCsv(source.questions, source.rows)], {
+    const blob = new Blob([buildCsv(source.questions, source.rows, lang)], {
       type: "text/csv;charset=utf-8",
     })
     const url = URL.createObjectURL(blob)
@@ -219,6 +221,8 @@ export default function ResultsPage() {
     ratings: RATINGS,
     responses: RESPONSES,
   } = data
+  const labels = resultsLabels(lang)
+  const selectedResponse = RESPONSES.find((item) => item.id === selectedId) || null
 
   return (
     <div className="min-h-screen bg-paper text-fg">
@@ -233,7 +237,34 @@ export default function ResultsPage() {
               </h1>
               <p className="mt-1 text-base text-mut">Form {id} · live results</p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div
+                className="inline-flex items-center self-start rounded-full border border-line bg-cream p-0.5 text-xs font-semibold sm:self-auto"
+                role="group"
+                aria-label="Results language"
+              >
+                <button
+                  type="button"
+                  onClick={() => setLang("en")}
+                  aria-pressed={lang === "en"}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    lang === "en" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+                  }`}
+                >
+                  EN
+                </button>
+                <button
+                  type="button"
+                  lang="hi"
+                  onClick={() => setLang("hi")}
+                  aria-pressed={lang === "hi"}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    lang === "hi" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+                  }`}
+                >
+                  हिन्दी
+                </button>
+              </div>
               <Button variant="secondary" onClick={exportCsv} disabled={RESPONSES.length === 0}>
                 Export CSV
               </Button>
@@ -307,7 +338,9 @@ export default function ResultsPage() {
                   <table className="w-full min-w-[720px] text-left text-sm">
                     <thead>
                       <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-mut">
-                        <th className="py-3 pr-6">Respondent</th>
+                        <th className="py-3 pr-6" lang={lang === "hi" ? "hi" : undefined}>
+                          {labels.respondent}
+                        </th>
                         <th className="py-3 pr-6">Submitted</th>
                         <th className="py-3 pr-6">Source</th>
                         <th className="py-3 pr-6">Time</th>
@@ -316,8 +349,21 @@ export default function ResultsPage() {
                     </thead>
                     <tbody>
                       {RESPONSES.map((response) => (
-                        <tr key={response.id} className="border-b border-line last:border-0">
-                          <td className="py-4 pr-6 font-semibold text-fg">{response.name}</td>
+                        <tr
+                          key={response.id}
+                          onClick={() => setSelectedId(response.id)}
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault()
+                              setSelectedId(response.id)
+                            }
+                          }}
+                          className="cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-cream/60"
+                        >
+                          <td className="py-4 pr-6 font-semibold text-fg" lang={lang === "hi" ? "hi" : undefined}>
+                            {response.name}
+                          </td>
                           <td className="py-4 pr-6 text-mut">{response.submitted}</td>
                           <td className="py-4 pr-6 text-mut">{response.source}</td>
                           <td className="py-4 pr-6 text-mut">{response.time}</td>
@@ -342,6 +388,78 @@ export default function ResultsPage() {
           )}
         </div>
       </main>
+
+      {selectedResponse && (
+        <div
+          className="fixed inset-0 z-40 flex justify-end bg-ink/30 backdrop-blur-[1px]"
+          onClick={() => setSelectedId(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="response-detail-title"
+        >
+          <div
+            className="flex h-full w-full max-w-lg flex-col border-l border-line bg-white shadow-lift"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+              <div className="min-w-0">
+                <p
+                  className="text-xs font-bold uppercase tracking-wider text-muted"
+                  lang={lang === "hi" ? "hi" : undefined}
+                >
+                  {labels.respondent}
+                </p>
+                <h2
+                  id="response-detail-title"
+                  lang={lang === "hi" ? "hi" : undefined}
+                  className="mt-1 truncate font-display text-2xl font-extrabold text-ink"
+                >
+                  {selectedResponse.name}
+                </h2>
+                <p className="mt-1 text-xs font-medium text-mut">
+                  {selectedResponse.submitted} · {selectedResponse.source} · {selectedResponse.time}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedId(null)}
+                aria-label="Close response details"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-mut transition-colors hover:bg-cream hover:text-ink"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+              {source.questions.length === 0 ? (
+                <p className="text-sm text-mut">No questions found for this form.</p>
+              ) : (
+                source.questions.map((question, index) => {
+                  const raw = selectedResponse.answers?.[question.id]
+                  const display = Array.isArray(raw)
+                    ? raw.join(", ")
+                    : raw !== undefined && raw !== null && String(raw).trim() !== ""
+                      ? question.type === "rating"
+                        ? `${raw} / 5`
+                        : String(raw)
+                      : "—"
+                  return (
+                    <div key={question.id || index} className="rounded-xl border border-line bg-cream/40 p-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-muted">
+                        Question {index + 1}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold text-ink">
+                        {question.text || "Untitled question"}
+                      </p>
+                      <p className="mt-2 break-words text-sm text-mut">{display}</p>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

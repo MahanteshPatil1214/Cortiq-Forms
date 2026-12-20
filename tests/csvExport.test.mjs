@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { buildCsv, csvFileName } from "../src/lib/csvExport.mjs"
 
 const questions = [
-  { id: "q1", text: "Your name" },
+  { id: "q1", text: "Your name", is_label: true },
   { id: "q2", text: "Pick, one" },
 ]
 
@@ -13,16 +13,22 @@ const submitted = {
   created_at: "2026-12-19T10:00:00.000Z",
 }
 
-test("creates a header from question text and submitted at", () => {
+test("creates a header with Respondent, question text, and submitted at", () => {
   const csv = buildCsv(questions, [])
 
-  assert.ok(csv.startsWith('\uFEFFYour name,"Pick, one",Submitted at\r\n'))
+  assert.ok(csv.startsWith('\uFEFFRespondent,Your name,"Pick, one",Submitted at\r\n'))
+})
+
+test("uses Hindi Respondent header and fallback label when lang is hi", () => {
+  const csv = buildCsv([{ id: "q1", text: "नाम" }], [{ answers: {}, created_at: submitted.created_at }], "hi")
+
+  assert.ok(csv.startsWith("\uFEFFउत्तरदाता,नाम,Submitted at\r\nजवाब #1,"))
 })
 
 test("joins checkbox answers with a pipe separator", () => {
   const csv = buildCsv(questions, [submitted])
 
-  assert.ok(csv.includes("Ananya,A | B,"))
+  assert.ok(csv.includes("Ananya,Ananya,A | B,"))
 })
 
 test("escapes commas quotes and line breaks", () => {
@@ -32,13 +38,13 @@ test("escapes commas quotes and line breaks", () => {
     [{ answers: { q1: value }, created_at: submitted.created_at }],
   )
 
-  assert.ok(csv.includes('"Sharma, Ananya ""A""\nIndia"'))
+  assert.ok(csv.includes('Response #1,"Sharma, Ananya ""A""\nIndia"'))
 })
 
 test("accepts questions stored as JSON text", () => {
   const csv = buildCsv(JSON.stringify(questions), [])
 
-  assert.ok(csv.startsWith('\uFEFFYour name,"Pick, one",Submitted at\r\n'))
+  assert.ok(csv.startsWith('\uFEFFRespondent,Your name,"Pick, one",Submitted at\r\n'))
 })
 
 test("builds a safe filename from title and date", () => {

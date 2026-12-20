@@ -1,29 +1,13 @@
+import {
+  parseAnswers,
+  parseQuestions,
+  respondentLabel,
+  resultsLabels,
+  submissionOrderMap,
+} from "./resultsData.mjs"
+
 const BOM = "\uFEFF"
 const LINE = "\r\n"
-
-function parseQuestions(value) {
-  if (!value) return []
-  if (typeof value === "string") {
-    try {
-      value = JSON.parse(value)
-    } catch {
-      return []
-    }
-  }
-  return Array.isArray(value) ? value : []
-}
-
-function parseAnswers(value) {
-  if (!value) return {}
-  if (typeof value === "string") {
-    try {
-      value = JSON.parse(value)
-    } catch {
-      return {}
-    }
-  }
-  return typeof value === "object" && !Array.isArray(value) ? value : {}
-}
 
 function cell(value) {
   if (value === undefined || value === null) return ""
@@ -33,18 +17,29 @@ function cell(value) {
   return text
 }
 
-export function buildCsv(questions, responses) {
+export function buildCsv(questions, responses, lang = "en") {
   const list = parseQuestions(questions)
   const rows = Array.isArray(responses) ? responses : []
+  const orderMap = submissionOrderMap(rows)
+  const { respondent } = resultsLabels(lang)
 
   const lines = [
-    [...list.map((question) => cell(question?.text || "Untitled question")), "Submitted at"].join(","),
+    [
+      cell(respondent),
+      ...list.map((question) => cell(question?.text || "Untitled question")),
+      "Submitted at",
+    ].join(","),
   ]
 
   rows.forEach((row) => {
     const answers = parseAnswers(row?.answers)
-    const values = list.map((question) => cell(answers[question?.id]))
-    values.push(cell(row?.created_at || row?.submitted_at || ""))
+    const orderNumber = orderMap.get(row) ?? 1
+    const label = respondentLabel(row, list, orderNumber, lang)
+    const values = [
+      cell(label),
+      ...list.map((question) => cell(answers[question?.id])),
+      cell(row?.created_at || row?.submitted_at || ""),
+    ]
     lines.push(values.join(","))
   })
 

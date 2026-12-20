@@ -311,7 +311,30 @@ export default function CreatePage() {
         const options = CHOICE_TYPES.has(type)
           ? question.options.length > 0 ? question.options : ["", ""]
           : []
-        return { ...question, type, options }
+        const next = { ...question, type, options }
+        if (type !== "short") delete next.is_label
+        return next
+      })
+    )
+  }
+
+  function toggleLabelQuestion(id) {
+    setQuestions((current) =>
+      current.map((question) => {
+        if (question.id === id) {
+          if (question.is_label) {
+            const next = { ...question }
+            delete next.is_label
+            return next
+          }
+          return { ...question, is_label: true }
+        }
+        if (question.is_label) {
+          const next = { ...question }
+          delete next.is_label
+          return next
+        }
+        return question
       })
     )
   }
@@ -776,6 +799,34 @@ export default function CreatePage() {
 
                               {question.type === "rating" && (
                                 <p className="text-sm text-mut">Respondents choose a rating from 1 to 5.</p>
+                              )}
+
+                              {question.type === "short" && (
+                                <div className="flex items-center justify-between gap-3 rounded-xl border border-line bg-cream/50 px-3.5 py-2.5">
+                                  <span id={`label-switch-${question.id}`} className="text-xs font-semibold text-ink">
+                                    Use this answer as the respondent&apos;s name
+                                  </span>
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={Boolean(question.is_label)}
+                                    aria-labelledby={`label-switch-${question.id}`}
+                                    onClick={() => toggleLabelQuestion(question.id)}
+                                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border transition-colors duration-150 ${
+                                      question.is_label
+                                        ? "border-ink bg-ink"
+                                        : "border-line bg-white"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`inline-block h-4 w-4 transform rounded-full transition-transform duration-150 ${
+                                        question.is_label
+                                          ? "translate-x-5 bg-white"
+                                          : "translate-x-1 bg-slate-400"
+                                      }`}
+                                    />
+                                  </button>
+                                </div>
                               )}
 
                               <div className="flex justify-end border-t border-line/60 pt-3">
