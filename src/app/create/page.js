@@ -8,6 +8,7 @@ import Button from "../../components/ui/Button"
 import Card from "../../components/ui/Card"
 import Input from "../../components/ui/Input"
 import UserMenu from "../../components/ui/UserMenu"
+import { packFormData } from "../../lib/formSchema.mjs"
 import { supabase } from "../../lib/supabase"
 
 function Icon({ children, className = "h-5 w-5" }) {
@@ -211,7 +212,7 @@ function PreviewQuestion({ question, index }) {
   )
 }
 
-function PreviewSheet({ open, title, questions, onClose }) {
+function PreviewSheet({ open, title, description, questions, onClose }) {
   const [previewStep, setPreviewStep] = useState(0)
   const lastStep = Math.max(questions.length - 1, 0)
   const step = Math.min(previewStep, lastStep)
@@ -259,6 +260,11 @@ function PreviewSheet({ open, title, questions, onClose }) {
 
       <div className="flex flex-1 flex-col justify-center overflow-y-auto px-4 py-6 sm:px-6">
         <div className="mx-auto w-full max-w-xl space-y-4">
+          {description && description.trim() !== "" && step === 0 && (
+            <p className="rounded-xl border border-line bg-cream px-4 py-3 text-sm leading-relaxed text-mut">
+              {description}
+            </p>
+          )}
           <p className="text-sm font-medium text-mut">
             {questions.length > 0 ? `${step + 1} of ${questions.length}` : "0 of 0"}
           </p>
@@ -299,6 +305,7 @@ function PreviewSheet({ open, title, questions, onClose }) {
 export default function CreatePage() {
   const router = useRouter()
   const [title, setTitle] = useState("Untitled form")
+  const [formDescription, setFormDescription] = useState("")
   const [questions, setQuestions] = useState(() => [makeQuestion("short", "q-1")])
   const [openQuestionId, setOpenQuestionId] = useState("q-1")
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -473,7 +480,11 @@ export default function CreatePage() {
 
       const { data, error } = await supabase
         .from("forms")
-        .insert({ title, questions, owner_id: user.id })
+        .insert({
+          title,
+          questions: packFormData(questions, formDescription),
+          owner_id: user.id,
+        })
         .select("id")
         .single()
 
@@ -588,6 +599,23 @@ export default function CreatePage() {
           )}
 
           <div className="space-y-4">
+                <Card className="p-4 sm:p-5">
+                  <label
+                    htmlFor="form-description"
+                    className="block text-sm font-semibold text-ink"
+                  >
+                    Form description (optional)
+                  </label>
+                  <textarea
+                    id="form-description"
+                    rows={2}
+                    value={formDescription}
+                    onChange={(event) => setFormDescription(event.target.value)}
+                    placeholder="Explain what this form is for so respondents know why you are asking"
+                    className="mt-2 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted transition-colors duration-150 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 motion-reduce:transition-none"
+                  />
+                </Card>
+
                 {questions.length === 0 ? (
                   <Card>
                     <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-mut">
@@ -886,6 +914,7 @@ export default function CreatePage() {
       <PreviewSheet
         open={previewOpen}
         title={title}
+        description={formDescription}
         questions={questions}
         onClose={() => setPreviewOpen(false)}
       />

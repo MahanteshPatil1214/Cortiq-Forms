@@ -1,3 +1,5 @@
+import { splitFormData } from "./formSchema.mjs"
+
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 const WEEK_COLORS = ["#111111", "#27272A", "#3F3F46", "#52525B", "#71717A", "#3F3F46", "#111111"]
@@ -6,15 +8,7 @@ const RATING_COLORS = ["#111111", "#27272A", "#52525B", "#71717A", "#A1A1AA"]
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 export function parseQuestions(value) {
-  if (!value) return []
-  if (typeof value === "string") {
-    try {
-      value = JSON.parse(value)
-    } catch {
-      return []
-    }
-  }
-  return Array.isArray(value) ? value : []
+  return splitFormData(value).questions
 }
 
 export function parseAnswers(value) {

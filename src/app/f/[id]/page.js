@@ -6,6 +6,7 @@ import { useParams } from "next/navigation"
 import Button from "../../../components/ui/Button"
 import Card from "../../../components/ui/Card"
 import Input from "../../../components/ui/Input"
+import { splitFormData } from "../../../lib/formSchema.mjs"
 import { responsePayload, submitReducer } from "../../../lib/responseSubmit.mjs"
 import { supabase } from "../../../lib/supabase"
 
@@ -68,6 +69,7 @@ export default function PublicFormPage() {
   const { id } = useParams()
   const [status, setStatus] = useState("loading")
   const [title, setTitle] = useState("")
+  const [formDescription, setFormDescription] = useState("")
   const [questions, setQuestions] = useState([])
   const [step, setStep] = useState(0)
   const [phase, setPhase] = useState("form")
@@ -98,13 +100,7 @@ export default function PublicFormPage() {
         return
       }
 
-      let parsed = data.questions
-      try {
-        if (typeof parsed === "string") parsed = JSON.parse(parsed)
-      } catch {
-        setStatus("not-found")
-        return
-      }
+      const { formDescription: parsedDesc, questions: parsed } = splitFormData(data.questions)
 
       if (!Array.isArray(parsed) || parsed.length === 0) {
         setStatus("not-found")
@@ -112,6 +108,7 @@ export default function PublicFormPage() {
       }
 
       setTitle(data.title || "Untitled form")
+      setFormDescription(parsedDesc)
       setQuestions(parsed)
       setStatus("ready")
     }
@@ -281,6 +278,16 @@ export default function PublicFormPage() {
         >
           {phase === "form" && (
             <div className="space-y-6">
+              {step === 0 && formDescription && formDescription.trim() !== "" && (
+                <p
+                  lang={isHindi(formDescription) ? "hi" : undefined}
+                  className={`rounded-xl border border-line bg-cream px-4 py-3 text-base text-mut ${
+                    isHindi(formDescription) ? "font-devanagari leading-[1.5]" : "leading-relaxed"
+                  }`}
+                >
+                  {formDescription}
+                </p>
+              )}
               <div>
                 <p className="text-sm font-medium text-mut">Question {step + 1}</p>
                 <h1

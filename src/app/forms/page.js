@@ -9,20 +9,8 @@ import Card from "../../components/ui/Card"
 import DeleteFormDialog from "../../components/ui/DeleteFormDialog"
 import { buildCsv, csvFileName } from "../../lib/csvExport.mjs"
 import { deleteFormCopy } from "../../lib/deleteFormCopy.mjs"
+import { splitFormData } from "../../lib/formSchema.mjs"
 import { supabase } from "../../lib/supabase"
-
-function questionCount(questions) {
-  if (Array.isArray(questions)) return questions.length
-  if (typeof questions === "string") {
-    try {
-      const parsed = JSON.parse(questions)
-      return Array.isArray(parsed) ? parsed.length : 0
-    } catch {
-      return 0
-    }
-  }
-  return 0
-}
 
 function FormsWorkspace() {
   const router = useRouter()
@@ -249,7 +237,8 @@ function FormsWorkspace() {
         ) : (
           <div className="mt-6 space-y-4">
             {forms.map((form) => {
-              const qCount = questionCount(form.questions)
+              const { formDescription, questions: realQuestions } = splitFormData(form.questions)
+              const qCount = realQuestions.length
               const rCount = counts[form.id] || 0
               const shareText =
                 typeof window !== "undefined"
@@ -265,6 +254,9 @@ function FormsWorkspace() {
                       <h2 className="truncate font-display text-2xl text-ink">
                         {form.title || "Untitled form"}
                       </h2>
+                      {formDescription && (
+                        <p className="mt-1 line-clamp-1 text-sm text-mut">{formDescription}</p>
+                      )}
                       <p className="mt-1 text-sm font-medium text-mut">
                         {qCount} {qCount === 1 ? "question" : "questions"} · {rCount}{" "}
                         {rCount === 1 ? "response" : "responses"}
