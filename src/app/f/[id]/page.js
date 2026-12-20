@@ -292,6 +292,16 @@ export default function PublicFormPage() {
                   {question.text || "Untitled question"}
                   {question.required && <span className="ml-1.5 text-ink">*</span>}
                 </h1>
+                {question.description && String(question.description).trim() !== "" && (
+                  <p
+                    lang={isHindi(question.description) ? "hi" : undefined}
+                    className={`mt-2 break-words text-base text-mut ${
+                      isHindi(question.description) ? "font-devanagari leading-[1.5]" : "leading-relaxed"
+                    }`}
+                  >
+                    {question.description}
+                  </p>
+                )}
               </div>
 
               {question.type === "short" && (

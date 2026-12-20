@@ -135,6 +135,7 @@ function makeQuestion(type = "short", id = newId()) {
     id,
     type,
     text: "",
+    description: "",
     required: false,
     options: CHOICE_TYPES.has(type) ? ["", ""] : [],
   }
@@ -151,10 +152,14 @@ function PreviewQuestion({ question, index }) {
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
-      <p className="mb-4 font-display text-lg font-bold leading-snug text-fg">
+      <p className="font-display text-lg font-bold leading-snug text-fg">
         {index + 1}. {question.text || "Untitled question"}
         {question.required && <span className="ml-1 text-accent">*</span>}
       </p>
+      {question.description && question.description.trim() !== "" && (
+        <p className="mt-1.5 text-sm leading-relaxed text-mut">{question.description}</p>
+      )}
+      <div className="mt-4">
 
       {question.type === "short" && <Input readOnly placeholder="Your answer" />}
 
@@ -201,6 +206,7 @@ function PreviewQuestion({ question, index }) {
           ))}
         </div>
       )}
+      </div>
     </div>
   )
 }
@@ -692,7 +698,25 @@ export default function CreatePage() {
                                   value={question.text}
                                   onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
                                   placeholder="Enter your question"
-                                  className="mt-1.5 min-h-11 rounded-lg text-sm font-medium"
+                                  className="mt-1.5 min-h-[48px] rounded-xl text-base font-medium"
+                                />
+                              </div>
+
+                              <div>
+                                <label
+                                  htmlFor={`desc-${question.id}`}
+                                  className="block text-sm font-medium text-mut"
+                                >
+                                  Description (optional)
+                                </label>
+                                <Input
+                                  id={`desc-${question.id}`}
+                                  value={question.description || ""}
+                                  onChange={(event) =>
+                                    patchQuestion(question.id, { description: event.target.value })
+                                  }
+                                  placeholder="Add a short note or helper text"
+                                  className="mt-1.5 min-h-[48px] rounded-xl text-base"
                                 />
                               </div>
 
