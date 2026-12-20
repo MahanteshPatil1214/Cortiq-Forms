@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useParams } from "next/navigation"
 
+import AppHeader from "../../../../components/ui/AppHeader"
 import Button from "../../../../components/ui/Button"
 import Card from "../../../../components/ui/Card"
 import { buildCsv, csvFileName } from "../../../../lib/csvExport.mjs"
@@ -12,9 +14,9 @@ import { supabase } from "../../../../lib/supabase"
 function StatCard({ label, value, note }) {
   return (
     <Card>
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">{label}</p>
-      <p className="mt-3 text-4xl font-bold tracking-tight text-ink sm:text-5xl">{value}</p>
-      <p className="mt-2 text-sm text-accent-strong">{note}</p>
+      <p className="text-xs font-bold uppercase tracking-[0.16em] text-mut">{label}</p>
+      <p className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">{value}</p>
+      <p className="mt-2 text-sm font-medium text-accent-strong">{note}</p>
     </Card>
   )
 }
@@ -152,12 +154,15 @@ export default function ResultsPage() {
 
   if (!data) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-cream px-4">
-        <div className="flex items-center gap-3 text-muted">
-          <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
-          <p className="text-base font-semibold">Loading responses…</p>
-        </div>
-      </main>
+      <div className="min-h-screen bg-paper text-fg">
+        <AppHeader />
+        <main className="flex min-h-[calc(100vh-4.25rem)] items-center justify-center px-4">
+          <div className="flex items-center gap-3 text-mut">
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
+            <p className="text-base font-semibold">Loading responses…</p>
+          </div>
+        </main>
+      </div>
     )
   }
 
@@ -170,122 +175,127 @@ export default function ResultsPage() {
   } = data
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Results</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Form responses</h1>
-            <p className="mt-1 text-base text-muted">Form {id} · live results</p>
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Button variant="secondary" onClick={exportCsv} disabled={RESPONSES.length === 0}>
-              Export CSV
-            </Button>
-            <a
-              href={`/f/${id}`}
-              className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-line bg-surface px-5 py-3 text-base font-semibold text-ink transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 motion-reduce:transition-none"
-            >
-              Open form
-            </a>
-          </div>
-        </header>
-
-        {RESPONSES.length === 0 ? (
-          <Card className="py-16 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-              <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M4 5h16v14H4z" />
-                <path d="M8 10h8M8 14h5" />
-              </svg>
+    <div className="min-h-screen bg-paper text-fg">
+      <AppHeader />
+      <main className="px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl space-y-6">
+          <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Results</p>
+              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
+                {source.title && source.title !== "form" ? source.title : "Form responses"}
+              </h1>
+              <p className="mt-1 text-base text-mut">Form {id} · live results</p>
             </div>
-            <h2 className="mt-5 text-2xl font-bold text-ink">No responses yet</h2>
-            <p className="mx-auto mt-2 max-w-md text-base text-muted">
-              Share your form and answers will show up here as soon as someone replies.
-            </p>
-          </Card>
-        ) : (
-          <>
-            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {STATS.map((stat) => (
-                <StatCard key={stat.label} {...stat} />
-              ))}
-            </section>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button variant="secondary" onClick={exportCsv} disabled={RESPONSES.length === 0}>
+                Export CSV
+              </Button>
+              <Link
+                href={`/f/${id}`}
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-surface px-5 py-3 text-base font-semibold text-fg transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+              >
+                Open form
+              </Link>
+            </div>
+          </header>
 
-            <section className="grid gap-6 lg:grid-cols-2">
-              <Card>
-                <h2 className="text-lg font-bold text-ink">Responses this week</h2>
-                <p className="mt-1 text-sm text-muted">Daily submissions</p>
-                <div className="mt-5">
-                  <BarChart data={WEEK} />
-                </div>
-              </Card>
-
-              <Card>
-                <h2 className="text-lg font-bold text-ink">Where people found you</h2>
-                <p className="mt-1 text-sm text-muted">Share channel breakdown</p>
-                <div className="mt-5">
-                  <DonutChart data={SOURCES} />
-                </div>
-              </Card>
-            </section>
-
-            <Card>
-              <h2 className="text-lg font-bold text-ink">Rating breakdown</h2>
-              <p className="mt-1 text-sm text-muted">How respondents rated the experience</p>
-              <div className="mt-5">
-                <RatingBars data={RATINGS} />
+          {RESPONSES.length === 0 ? (
+            <Card className="py-16 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
+                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 5h16v14H4z" />
+                  <path d="M8 10h8M8 14h5" />
+                </svg>
               </div>
+              <h2 className="mt-5 font-display text-2xl font-bold text-fg">No responses yet</h2>
+              <p className="mx-auto mt-2 max-w-md text-base text-mut">
+                Share your form and answers will show up here as soon as someone replies.
+              </p>
             </Card>
+          ) : (
+            <>
+              <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {STATS.map((stat) => (
+                  <StatCard key={stat.label} {...stat} />
+                ))}
+              </section>
 
-            <Card>
-              <div className="flex items-end justify-between gap-4">
-                <div>
-                  <h2 className="text-lg font-bold text-ink">Recent responses</h2>
-                  <p className="mt-1 text-sm text-muted">Scroll sideways to see all columns</p>
+              <section className="grid gap-6 lg:grid-cols-2">
+                <Card>
+                  <h2 className="font-display text-lg font-bold text-fg">Responses this week</h2>
+                  <p className="mt-1 text-sm text-mut">Daily submissions</p>
+                  <div className="mt-5">
+                    <BarChart data={WEEK} />
+                  </div>
+                </Card>
+
+                <Card>
+                  <h2 className="font-display text-lg font-bold text-fg">Where people found you</h2>
+                  <p className="mt-1 text-sm text-mut">Share channel breakdown</p>
+                  <div className="mt-5">
+                    <DonutChart data={SOURCES} />
+                  </div>
+                </Card>
+              </section>
+
+              <Card>
+                <h2 className="font-display text-lg font-bold text-fg">Rating breakdown</h2>
+                <p className="mt-1 text-sm text-mut">How respondents rated the experience</p>
+                <div className="mt-5">
+                  <RatingBars data={RATINGS} />
                 </div>
-                <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
-                  {RESPONSES.length} shown
-                </span>
-              </div>
-              <div className="mt-5 overflow-x-auto">
-                <table className="w-full min-w-[720px] text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-muted">
-                      <th className="py-3 pr-6">Respondent</th>
-                      <th className="py-3 pr-6">Submitted</th>
-                      <th className="py-3 pr-6">Source</th>
-                      <th className="py-3 pr-6">Time</th>
-                      <th className="py-3">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {RESPONSES.map((response) => (
-                      <tr key={response.id} className="border-b border-line last:border-0">
-                        <td className="py-4 pr-6 font-semibold text-ink">{response.name}</td>
-                        <td className="py-4 pr-6 text-muted">{response.submitted}</td>
-                        <td className="py-4 pr-6 text-muted">{response.source}</td>
-                        <td className="py-4 pr-6 text-muted">{response.time}</td>
-                        <td className="py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              response.status === "Complete"
-                                ? "bg-accent-soft text-accent-strong"
-                                : "bg-cream text-muted"
-                            }`}
-                          >
-                            {response.status}
-                          </span>
-                        </td>
+              </Card>
+
+              <Card>
+                <div className="flex items-end justify-between gap-4">
+                  <div>
+                    <h2 className="font-display text-lg font-bold text-fg">Recent responses</h2>
+                    <p className="mt-1 text-sm text-mut">Scroll sideways to see all columns</p>
+                  </div>
+                  <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
+                    {RESPONSES.length} shown
+                  </span>
+                </div>
+                <div className="mt-5 overflow-x-auto">
+                  <table className="w-full min-w-[720px] text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-mut">
+                        <th className="py-3 pr-6">Respondent</th>
+                        <th className="py-3 pr-6">Submitted</th>
+                        <th className="py-3 pr-6">Source</th>
+                        <th className="py-3 pr-6">Time</th>
+                        <th className="py-3">Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-          </>
-        )}
-      </div>
-    </main>
+                    </thead>
+                    <tbody>
+                      {RESPONSES.map((response) => (
+                        <tr key={response.id} className="border-b border-line last:border-0">
+                          <td className="py-4 pr-6 font-semibold text-fg">{response.name}</td>
+                          <td className="py-4 pr-6 text-mut">{response.submitted}</td>
+                          <td className="py-4 pr-6 text-mut">{response.source}</td>
+                          <td className="py-4 pr-6 text-mut">{response.time}</td>
+                          <td className="py-4">
+                            <span
+                              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                                response.status === "Complete"
+                                  ? "bg-accent-soft text-accent-strong"
+                                  : "bg-paper text-mut"
+                              }`}
+                            >
+                              {response.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Card>
+            </>
+          )}
+        </div>
+      </main>
+    </div>
   )
 }

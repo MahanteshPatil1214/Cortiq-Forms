@@ -5,7 +5,7 @@ export default function ProgressBar({ value = 0, max = 100, label }) {
   return (
     <div className="w-full">
       {label && (
-        <div className="mb-2 flex items-center justify-between text-sm font-medium text-muted">
+        <div className="mb-2 flex items-center justify-between text-sm font-medium text-mut">
           <span>{label}</span>
           <span>{rounded}%</span>
         </div>

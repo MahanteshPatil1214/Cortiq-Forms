@@ -43,7 +43,9 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         <li>
           <button
             type="button"
-            className="footer-button"
+            className={`text-sm transition-colors hover:text-ink ${
+              lang === "en" ? "font-semibold text-accent" : "text-mut"
+            }`}
             aria-current={lang === "en" ? "true" : undefined}
             onClick={() => choose("en")}
           >
@@ -53,7 +55,9 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         <li>
           <button
             type="button"
-            className="footer-button"
+            className={`text-sm transition-colors hover:text-ink ${
+              lang === "hi" ? "font-semibold text-accent" : "text-mut"
+            }`}
             lang="hi"
             aria-current={lang === "hi" ? "true" : undefined}
             onClick={() => choose("hi")}
@@ -65,18 +69,33 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
     )
   }
 
-  const next = lang === "en" ? "hi" : "en"
-  const label = next === "hi" ? copy.footer.hindi : copy.footer.english
-
   return (
-    <button
-      type="button"
-      className="lang-toggle"
-      lang={next === "hi" ? "hi" : undefined}
+    <div
+      className="inline-flex items-center rounded-full border border-line bg-cream p-0.5 text-xs font-semibold"
+      role="group"
       aria-label={lang === "en" ? "Switch language" : "भाषा बदलें"}
-      onClick={() => choose(next)}
     >
-      {label}
-    </button>
+      <button
+        type="button"
+        onClick={() => choose("en")}
+        aria-pressed={lang === "en"}
+        className={`rounded-full px-2.5 py-1 transition-colors ${
+          lang === "en" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+        }`}
+      >
+        EN
+      </button>
+      <button
+        type="button"
+        lang="hi"
+        onClick={() => choose("hi")}
+        aria-pressed={lang === "hi"}
+        className={`rounded-full px-2.5 py-1 transition-colors ${
+          lang === "hi" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+        }`}
+      >
+        हिन्दी
+      </button>
+    </div>
   )
 }

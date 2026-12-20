@@ -1,7 +1,9 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 
+import BrandMark from "../../components/ui/BrandMark"
 import Button from "../../components/ui/Button"
 import Card from "../../components/ui/Card"
 import Input from "../../components/ui/Input"
@@ -111,6 +113,13 @@ const trashIcon = (
   </>
 )
 
+const closeIcon = (
+  <>
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </>
+)
+
 const chevronIcon = <path d="m6 9 6 6 6-6" />
 const upIcon = <path d="m6 14 6-6 6 6" />
 const leftIcon = <path d="m14 6-6 6 6 6" />
@@ -141,7 +150,7 @@ function PreviewQuestion({ question, index }) {
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-4 shadow-soft">
-      <p className="mb-4 text-lg font-bold leading-snug text-ink">
+      <p className="mb-4 font-display text-lg font-bold leading-snug text-fg">
         {index + 1}. {question.text || "Untitled question"}
         {question.required && <span className="ml-1 text-accent">*</span>}
       </p>
@@ -153,14 +162,14 @@ function PreviewQuestion({ question, index }) {
           readOnly
           rows={3}
           placeholder="Your answer"
-          className="w-full resize-none rounded-2xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted/70"
+          className="w-full resize-none rounded-xl border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-mut/70"
         />
       )}
 
       {(question.type === "multiple" || question.type === "checkboxes") && (
         <div className="space-y-2">
           {visibleOptions.map((option, optionIndex) => (
-            <div key={optionIndex} className="flex items-center gap-2 text-sm text-muted">
+            <div key={optionIndex} className="flex items-center gap-2 text-sm text-mut">
               <span
                 className={`h-4 w-4 shrink-0 border border-line ${
                   question.type === "multiple" ? "rounded-full" : "rounded-md"
@@ -173,7 +182,7 @@ function PreviewQuestion({ question, index }) {
       )}
 
       {question.type === "dropdown" && (
-        <div className="flex min-h-12 items-center justify-between rounded-2xl border border-line bg-surface px-4 text-sm text-muted">
+        <div className="flex min-h-12 items-center justify-between rounded-xl border border-line bg-surface px-4 text-sm text-mut">
           <span className="truncate">{options[0] || "Select an option"}</span>
           <Icon className="h-4 w-4">{chevronIcon}</Icon>
         </div>
@@ -184,7 +193,7 @@ function PreviewQuestion({ question, index }) {
           {[1, 2, 3, 4, 5].map((rating) => (
             <span
               key={rating}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-sm text-muted"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line font-display text-sm font-bold text-mut"
             >
               {rating}
             </span>
@@ -212,37 +221,36 @@ function PhonePreview({ title, questions }) {
   }
 
   return (
-    <Card className="lg:sticky lg:top-8">
+    <Card className="lg:sticky lg:top-24">
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-muted">Live preview</h2>
-        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
-          {questions.length} questions
+        <h2 className="text-xs font-bold uppercase tracking-[0.14em] text-mut">Live preview</h2>
+        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+          {questions.length} {questions.length === 1 ? "question" : "questions"}
         </span>
       </div>
 
-      <div className="rounded-[2.25rem] border-[8px] border-ink bg-surface p-2 shadow-lift">
-        <div className="flex h-5 items-center justify-center rounded-t-2xl bg-ink">
-          <span className="h-1.5 w-12 rounded-full bg-surface/30" />
-        </div>
-        <div className="bg-accent px-5 py-6 text-white">
-          <p className="break-words text-xl font-bold leading-tight">{title || "Untitled form"}</p>
-          <p className="mt-2 text-xs text-white/80">Powered by Cortiq Forms</p>
-        </div>
-        <div className="bg-cream p-4">
-          <div className="h-1 w-full overflow-hidden rounded-full bg-line">
-            <div
-              className="h-full rounded-full bg-accent transition-[width] duration-200 motion-reduce:transition-none"
-              style={{ width: `${progress}%` }}
-            />
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-soft">
+        <div className="flex items-center justify-between border-b border-line bg-cream/60 px-4 py-3">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
+            <span className="truncate">{title || "Untitled form"}</span>
           </div>
-          <p className="mt-2 text-center text-xs font-semibold text-muted">
+          <span className="text-xs font-semibold text-muted">
             {questions.length > 0 ? `${step + 1} of ${questions.length}` : "0 of 0"}
-          </p>
+          </span>
+        </div>
+        <div className="h-1 w-full bg-line/60">
+          <div
+            className="h-full bg-accent transition-[width] duration-200 motion-reduce:transition-none"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        <div className="bg-cream/30 p-4">
           <div className="flex min-h-[268px] flex-col justify-center">
             {question ? (
               <PreviewQuestion key={question.id} question={question} index={step} />
             ) : (
-              <p className="text-center text-sm text-muted">Add a question to see it here.</p>
+              <p className="text-center text-sm text-mut">Add a question to see it here.</p>
             )}
           </div>
           <div className="mt-3 flex items-center justify-between">
@@ -251,7 +259,7 @@ function PhonePreview({ title, questions }) {
               onClick={() => movePreview(-1)}
               disabled={step === 0 || questions.length === 0}
               aria-label="Previous preview question"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-all duration-200 hover:border-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-mut transition-all duration-200 hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
             >
               <Icon className="h-4 w-4">{leftIcon}</Icon>
             </button>
@@ -260,7 +268,7 @@ function PhonePreview({ title, questions }) {
               onClick={() => movePreview(1)}
               disabled={step >= questions.length - 1 || questions.length === 0}
               aria-label="Next preview question"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-surface text-muted transition-all duration-200 hover:border-accent hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+              className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white text-mut transition-all duration-200 hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
             >
               <Icon className="h-4 w-4">{rightIcon}</Icon>
             </button>
@@ -280,6 +288,7 @@ export default function CreatePage() {
   const [dragOverId, setDragOverId] = useState(null)
   const [publishing, setPublishing] = useState(false)
   const [publishError, setPublishError] = useState("")
+  const [publishedId, setPublishedId] = useState("")
   const [shareUrl, setShareUrl] = useState("")
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState("")
@@ -407,6 +416,7 @@ export default function CreatePage() {
   async function publishForm() {
     setPublishing(true)
     setPublishError("")
+    setPublishedId("")
     setShareUrl("")
     setCopied(false)
     setCopyError("")
@@ -423,6 +433,7 @@ export default function CreatePage() {
         return
       }
 
+      setPublishedId(data.id)
       setShareUrl(`${window.location.origin}/f/${data.id}`)
     } catch (error) {
       setPublishError(error.message || "Could not publish the form.")
@@ -446,182 +457,252 @@ export default function CreatePage() {
     : ""
 
   return (
-    <main className="min-h-screen bg-cream px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Cortiq Forms</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Build your form</h1>
-            <p className="mt-1 text-base text-muted">Design it once, share it anywhere.</p>
-          </div>
-          <Button onClick={publishForm} disabled={publishing} className="w-full sm:w-auto">
-            {publishing && (
-              <svg className="h-5 w-5 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
-              </svg>
-            )}
-            {publishing ? "Publishing..." : "Publish form"}
-          </Button>
-        </header>
-
-        {(publishError || shareUrl) && (
-          <Card>
-            {publishError && (
-              <p role="alert" className="rounded-2xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent-strong">
-                {publishError}
-              </p>
-            )}
-            {shareUrl && (
-              <div className="space-y-3">
-                <label htmlFor="share-url" className="block text-xs font-bold uppercase tracking-wide text-muted">
-                  Shareable link
-                </label>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Input
-                    id="share-url"
-                    value={shareUrl}
-                    readOnly
-                    onFocus={(event) => event.target.select()}
-                  />
-                  <Button variant="secondary" onClick={copyLink}>
-                    {copied ? "Copied" : "Copy link"}
-                  </Button>
-                </div>
-                {copyError && <p role="alert" className="text-sm text-accent-strong">{copyError}</p>}
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-emerald-600 px-5 py-3 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
-                >
-                  Share on WhatsApp
-                </a>
-              </div>
-            )}
-          </Card>
-        )}
-
-        <div className="flex gap-2 rounded-2xl border border-line bg-surface p-1 shadow-soft lg:hidden">
-          {["edit", "preview"].map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setActiveTab(tab)}
-              className={`min-h-12 flex-1 rounded-2xl text-sm font-semibold transition-all duration-200 motion-reduce:transition-none ${
-                activeTab === tab ? "bg-accent text-white shadow-soft" : "text-muted"
-              }`}
+    <div className="min-h-screen bg-cream/60 text-ink">
+      <header className="sticky top-0 z-20 border-b border-line bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-2 text-base font-bold tracking-tight text-ink"
             >
-              {tab === "edit" ? "Edit" : "Preview"}
-            </button>
-          ))}
+              <BrandMark className="h-6 w-6" />
+              <span className="hidden sm:inline">Cortiq Forms</span>
+            </Link>
+            <span className="h-4 w-px bg-line" aria-hidden="true" />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 text-sm font-medium text-mut transition-colors hover:text-ink"
+            >
+              <span aria-hidden="true">←</span>
+              <span>Back to home</span>
+            </Link>
+            <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
+            <input
+              id="form-title"
+              aria-label="Form title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder="Untitled form"
+              className="min-w-[150px] rounded-lg border border-transparent bg-transparent px-2 py-1 font-display text-base font-bold text-ink transition-colors hover:border-line focus:border-accent focus:bg-white focus:outline-none sm:text-lg"
+            />
+            <span className="rounded-full border border-line bg-cream px-3 py-0.5 text-xs font-semibold text-mut">
+              {questions.length} {questions.length === 1 ? "question" : "questions"}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/forms"
+              className="hidden text-sm font-medium text-mut transition-colors hover:text-ink sm:inline-block"
+            >
+              My forms
+            </Link>
+            <Button
+              variant="primary"
+              onClick={publishForm}
+              disabled={publishing}
+              className="min-h-10 rounded-lg px-4 py-2 text-sm"
+            >
+              {publishing && (
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4a4 4 0 0 0-4 4H4Z" />
+                </svg>
+              )}
+              {publishing ? "Publishing..." : "Publish form"}
+            </Button>
+          </div>
         </div>
+      </header>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-          <div className={`${activeTab === "edit" ? "block" : "hidden"} lg:block`}>
-            <Card className="space-y-6">
-              <div>
-                <label htmlFor="form-title" className="block text-xs font-bold uppercase tracking-wide text-muted">
-                  Form title
-                </label>
-                <Input
-                  id="form-title"
-                  value={title}
-                  onChange={(event) => setTitle(event.target.value)}
-                  placeholder="e.g. Customer feedback"
-                  className="mt-2 text-xl font-semibold"
-                />
-              </div>
+      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mx-auto max-w-[1320px] space-y-6">
 
-              <div>
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-bold text-ink">Questions</h2>
-                  <span className="text-sm text-muted">{questions.length}</span>
+          {(publishError || shareUrl) && (
+            <Card>
+              {publishError && (
+                <p role="alert" className="rounded-xl bg-accent-soft px-4 py-3 text-sm font-medium text-accent-strong">
+                  {publishError}
+                </p>
+              )}
+              {shareUrl && (
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label htmlFor="share-url" className="block text-xs font-bold uppercase tracking-wide text-mut">
+                      Shareable link
+                    </label>
+                    {publishedId && (
+                      <div className="flex items-center gap-3 text-sm font-semibold">
+                        <Link href={`/f/${publishedId}`} className="text-accent-strong hover:underline">
+                          Open form
+                        </Link>
+                        <Link href={`/f/${publishedId}/results`} className="text-accent-strong hover:underline">
+                          View results
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <Input
+                      id="share-url"
+                      value={shareUrl}
+                      readOnly
+                      onFocus={(event) => event.target.select()}
+                    />
+                    <Button variant="secondary" onClick={copyLink}>
+                      {copied ? "Copied" : "Copy link"}
+                    </Button>
+                  </div>
+                  {copyError && <p role="alert" className="text-sm text-accent-strong">{copyError}</p>}
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-base font-semibold text-white transition-all duration-200 hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 motion-reduce:transition-none"
+                  >
+                    Share on WhatsApp
+                  </a>
                 </div>
+              )}
+            </Card>
+          )}
 
+          <div className="flex gap-2 rounded-2xl border border-line bg-surface p-1 shadow-soft lg:hidden">
+            {["edit", "preview"].map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`min-h-12 flex-1 rounded-xl text-sm font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                  activeTab === tab ? "bg-accent text-white shadow-soft" : "text-mut"
+                }`}
+              >
+                {tab === "edit" ? "Edit" : "Preview"}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className={`${activeTab === "edit" ? "block" : "hidden"} lg:block`}>
+              <div className="space-y-4">
                 {questions.length === 0 ? (
-                  <p className="mt-3 rounded-2xl border border-dashed border-line p-6 text-center text-sm text-muted">
-                    No questions yet. Add one below.
-                  </p>
+                  <Card>
+                    <p className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-mut">
+                      No questions yet. Add one below.
+                    </p>
+                  </Card>
                 ) : (
-                  <ol className="mt-3 space-y-2">
-                    {questions.map((question, index) => (
-                      <li
-                        key={question.id}
-                        onDragOver={(event) => handleDragOver(event, question.id)}
-                        onDrop={(event) => handleDrop(event, question.id)}
-                        className={`rounded-2xl border bg-surface transition-all duration-200 motion-reduce:transition-none ${
-                          dragOverId === question.id && draggedId !== question.id
-                            ? "border-accent shadow-lift"
-                            : "border-line shadow-soft"
-                        } ${draggedId === question.id ? "opacity-50" : ""}`}
-                      >
-                        <div
-                          draggable
-                          role="button"
-                          tabIndex={0}
-                          aria-expanded={openQuestionId === question.id}
-                          onDragStart={(event) => handleDragStart(event, question.id)}
-                          onDragEnd={handleDragEnd}
-                          onClick={() => toggleQuestion(question.id)}
-                          onKeyDown={(event) => {
-                            if (event.key === "Enter" || event.key === " ") {
-                              event.preventDefault()
-                              toggleQuestion(question.id)
-                            }
-                          }}
-                          className="flex cursor-grab items-center gap-2 rounded-2xl p-3 active:cursor-grabbing"
+                  <ol className="space-y-4">
+                    {questions.map((question, index) => {
+                      const isOpen = openQuestionId === question.id
+                      return (
+                        <li
+                          key={question.id}
+                          onDragOver={(event) => handleDragOver(event, question.id)}
+                          onDrop={(event) => handleDrop(event, question.id)}
+                          className={`rounded-2xl border bg-white transition-all duration-200 motion-reduce:transition-none ${
+                            dragOverId === question.id && draggedId !== question.id
+                              ? "border-accent shadow-lift"
+                              : isOpen
+                                ? "border-line shadow-soft"
+                                : "border-line shadow-sm"
+                          } ${draggedId === question.id ? "opacity-50" : ""}`}
                         >
-                          <span className="text-muted">
-                            <Icon>{gripIcon}</Icon>
-                          </span>
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-sm font-bold text-accent-strong">
-                            {index + 1}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
-                            {question.text || "Untitled question"}
-                          </span>
-                          <span className="hidden rounded-full bg-cream px-2 py-1 text-xs text-muted sm:inline">
-                            {typeLabel(question.type)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              removeQuestion(question.id)
+                          <div
+                            draggable
+                            role="button"
+                            tabIndex={0}
+                            aria-expanded={isOpen}
+                            onDragStart={(event) => handleDragStart(event, question.id)}
+                            onDragEnd={handleDragEnd}
+                            onClick={() => toggleQuestion(question.id)}
+                            onKeyDown={(event) => {
+                              if (event.key === "Enter" || event.key === " ") {
+                                event.preventDefault()
+                                toggleQuestion(question.id)
+                              }
                             }}
-                            aria-label={`Delete question ${index + 1}`}
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong motion-reduce:transition-none"
+                            className="flex cursor-grab items-center gap-2.5 rounded-2xl px-4 py-3.5 active:cursor-grabbing"
                           >
-                            <Icon className="h-4 w-4">{trashIcon}</Icon>
-                          </button>
-                          <Icon
-                            className={`h-4 w-4 shrink-0 text-muted transition-transform duration-200 motion-reduce:transition-none ${
-                              openQuestionId === question.id ? "rotate-180" : ""
-                            }`}
-                          >
-                            {chevronIcon}
-                          </Icon>
-                        </div>
+                            <span className="text-muted">
+                              <Icon className="h-4 w-4">{gripIcon}</Icon>
+                            </span>
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ink text-xs font-bold text-white">
+                              {index + 1}
+                            </span>
+                            <span className="text-xs font-bold uppercase tracking-[0.08em] text-mut">
+                              {typeLabel(question.type)}
+                            </span>
+                            {!isOpen && (
+                              <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">
+                                · {question.text || "Untitled question"}
+                              </span>
+                            )}
+                            {isOpen && <span className="flex-1" />}
+                            {question.required && (
+                              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent">
+                                Required
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                moveQuestion(index, -1)
+                              }}
+                              disabled={index === 0}
+                              aria-label={`Move question ${index + 1} up`}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <Icon className="h-4 w-4">{upIcon}</Icon>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                moveQuestion(index, 1)
+                              }}
+                              disabled={index === questions.length - 1}
+                              aria-label={`Move question ${index + 1} down`}
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                            >
+                              <Icon className="h-4 w-4 rotate-180">{upIcon}</Icon>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                removeQuestion(question.id)
+                              }}
+                              aria-label={`Delete question ${index + 1}`}
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-rose-50 hover:text-rose-600"
+                            >
+                              <Icon className="h-4 w-4">{trashIcon}</Icon>
+                            </button>
+                          </div>
 
-                        {openQuestionId === question.id && (
-                          <div className="space-y-4 border-t border-line px-3 pb-4 pt-4 sm:px-4">
-                            <div>
-                              <label htmlFor={`text-${question.id}`} className="block text-xs font-bold uppercase tracking-wide text-muted">
-                                Question
-                              </label>
-                              <Input
-                                id={`text-${question.id}`}
-                                value={question.text}
-                                onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
-                                placeholder="Enter your question"
-                                className="mt-2"
-                              />
-                            </div>
-
-                            <div className="space-y-3">
+                          {isOpen && (
+                            <div className="space-y-4 border-t border-line/70 px-4 pb-5 pt-4 sm:px-5">
                               <div>
-                                <p className="text-xs font-bold uppercase tracking-wide text-muted">Type</p>
+                                <label
+                                  htmlFor={`text-${question.id}`}
+                                  className="block text-[11px] font-bold uppercase tracking-[0.1em] text-muted"
+                                >
+                                  Question
+                                </label>
+                                <Input
+                                  id={`text-${question.id}`}
+                                  value={question.text}
+                                  onChange={(event) => patchQuestion(question.id, { text: event.target.value })}
+                                  placeholder="Enter your question"
+                                  className="mt-1.5 min-h-11 rounded-lg text-sm font-medium"
+                                />
+                              </div>
+
+                              <div>
+                                <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                                  Type
+                                </p>
                                 <div className="mt-2 flex flex-wrap gap-2">
                                   {TYPE_META.map((meta) => {
                                     const active = question.type === meta.value
@@ -632,13 +713,12 @@ export default function CreatePage() {
                                         onClick={() => changeType(question.id, meta.value)}
                                         aria-label={`Change question type to ${meta.label}`}
                                         aria-pressed={active}
-                                        className={`flex min-h-12 items-center gap-2 rounded-2xl border px-3 text-sm font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all duration-150 ${
                                           active
-                                            ? "border-accent bg-accent-soft text-accent-strong"
-                                            : "border-line bg-surface text-muted hover:border-accent hover:text-accent-strong"
+                                            ? "border-accent bg-accent-soft text-accent"
+                                            : "border-line bg-white text-mut hover:border-slate-300 hover:text-ink"
                                         }`}
                                       >
-                                        <Icon className="h-4 w-4">{meta.icon}</Icon>
                                         <span>{meta.label}</span>
                                       </button>
                                     )
@@ -646,103 +726,92 @@ export default function CreatePage() {
                                 </div>
                               </div>
 
-                              <div className="flex items-center gap-2">
-                                <label className="flex min-h-12 flex-1 items-center gap-2 text-sm font-semibold text-ink">
+                              {CHOICE_TYPES.has(question.type) && (
+                                <div className="space-y-2">
+                                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                                    Options
+                                  </p>
+                                  {question.options.map((option, optionIndex) => (
+                                    <div key={optionIndex} className="flex items-center gap-2">
+                                      <Input
+                                        value={option}
+                                        onChange={(event) => patchOption(question.id, optionIndex, event.target.value)}
+                                        placeholder={`Option ${optionIndex + 1}`}
+                                        aria-label={`Option ${optionIndex + 1} for question ${index + 1}`}
+                                        className="min-h-10 rounded-lg py-2 text-sm"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => removeOption(question.id, optionIndex)}
+                                        disabled={question.options.length === 1}
+                                        aria-label={`Remove option ${optionIndex + 1} from question ${index + 1}`}
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-cream hover:text-ink disabled:cursor-not-allowed disabled:opacity-30"
+                                      >
+                                        <Icon className="h-3.5 w-3.5">{closeIcon}</Icon>
+                                      </button>
+                                    </div>
+                                  ))}
+                                  <button
+                                    type="button"
+                                    onClick={() => addOption(question.id)}
+                                    className="pt-1 text-xs font-semibold text-accent hover:underline"
+                                  >
+                                    + Add option
+                                  </button>
+                                </div>
+                              )}
+
+                              {question.type === "rating" && (
+                                <p className="text-sm text-mut">Respondents choose a rating from 1 to 5.</p>
+                              )}
+
+                              <div className="flex justify-end border-t border-line/60 pt-3">
+                                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
                                   <input
                                     type="checkbox"
                                     checked={question.required}
                                     onChange={(event) => patchQuestion(question.id, { required: event.target.checked })}
-                                    className="h-5 w-5 rounded-md border-line accent-accent"
+                                    className="h-4 w-4 rounded border-line accent-accent"
                                   />
                                   Required
                                 </label>
-                                <div className="flex gap-1 lg:hidden">
-                                  <button
-                                    type="button"
-                                    onClick={() => moveQuestion(index, -1)}
-                                    disabled={index === 0}
-                                    aria-label={`Move question ${index + 1} up`}
-                                    className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
-                                  >
-                                    <Icon className="h-4 w-4">{upIcon}</Icon>
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => moveQuestion(index, 1)}
-                                    disabled={index === questions.length - 1}
-                                    aria-label={`Move question ${index + 1} down`}
-                                    className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
-                                  >
-                                    <Icon className="h-4 w-4 rotate-180">{upIcon}</Icon>
-                                  </button>
-                                </div>
                               </div>
                             </div>
-
-                            {CHOICE_TYPES.has(question.type) && (
-                              <div className="space-y-2">
-                                <p className="text-xs font-bold uppercase tracking-wide text-muted">Options</p>
-                                {question.options.map((option, optionIndex) => (
-                                  <div key={optionIndex} className="flex items-center gap-2">
-                                    <Input
-                                      value={option}
-                                      onChange={(event) => patchOption(question.id, optionIndex, event.target.value)}
-                                      placeholder={`Option ${optionIndex + 1}`}
-                                      aria-label={`Option ${optionIndex + 1} for question ${index + 1}`}
-                                    />
-                                    <button
-                                      type="button"
-                                      onClick={() => removeOption(question.id, optionIndex)}
-                                      disabled={question.options.length === 1}
-                                      aria-label={`Remove option ${optionIndex + 1} from question ${index + 1}`}
-                                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-muted transition-all duration-200 hover:bg-accent-soft hover:text-accent-strong disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
-                                    >
-                                      <Icon className="h-4 w-4">{trashIcon}</Icon>
-                                    </button>
-                                  </div>
-                                ))}
-                                <Button variant="ghost" onClick={() => addOption(question.id)}>
-                                  Add option
-                                </Button>
-                              </div>
-                            )}
-
-                            {question.type === "rating" && (
-                              <p className="text-sm text-muted">Respondents choose a rating from 1 to 5.</p>
-                            )}
-                          </div>
-                        )}
-                      </li>
-                    ))}
+                          )}
+                        </li>
+                      )
+                    })}
                   </ol>
                 )}
-              </div>
 
-              <div className="border-t border-line pt-5">
-                <p className="text-xs font-bold uppercase tracking-wide text-muted">Add a question</p>
-                <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {TYPE_META.map((meta) => (
-                    <Button
-                      key={meta.value}
-                      variant="secondary"
-                      onClick={() => addQuestion(meta.value)}
-                      aria-label={`Add ${meta.label} question`}
-                      className="flex-col px-2 py-3 text-xs"
-                    >
-                      <Icon>{meta.icon}</Icon>
-                      <span>{meta.label}</span>
-                    </Button>
-                  ))}
-                </div>
+                <Card className="p-4 sm:p-5">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
+                    Add a question
+                  </p>
+                  <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6">
+                    {TYPE_META.map((meta) => (
+                      <Button
+                        key={meta.value}
+                        variant="secondary"
+                        onClick={() => addQuestion(meta.value)}
+                        aria-label={`Add ${meta.label} question`}
+                        className="min-h-11 flex-col rounded-xl px-2 py-2.5 text-xs"
+                      >
+                        <Icon className="h-4 w-4">{meta.icon}</Icon>
+                        <span>{meta.label}</span>
+                      </Button>
+                    ))}
+                  </div>
+                </Card>
               </div>
-            </Card>
-          </div>
+            </div>
 
-          <div className={`${activeTab === "preview" ? "block" : "hidden"} lg:block`}>
-            <PhonePreview title={title} questions={questions} />
+            <div className={`${activeTab === "preview" ? "block" : "hidden"} lg:block`}>
+              <PhonePreview title={title} questions={questions} />
+            </div>
           </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   )
 }

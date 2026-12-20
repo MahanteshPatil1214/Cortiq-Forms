@@ -1,21 +1,25 @@
 import Link from "next/link"
 
+import BrandMark from "../../components/ui/BrandMark"
+
 export const metadata = {
   title: "Terms of use | Cortiq Forms",
 }
 
 export default function TermsPage() {
   return (
-    <main className="min-h-screen bg-paper px-6 py-16 text-fg">
-      <div className="mx-auto max-w-2xl border-2 border-ink bg-white p-8 shadow-[4px_4px_0_rgb(16_18_43)]">
-        <Link href="/" className="font-display text-2xl font-extrabold text-indigo">
-          Cortiq Forms
+    <main className="min-h-screen bg-cream/60 px-6 py-16 text-ink">
+      <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-8 shadow-soft sm:p-10">
+        <Link href="/" className="inline-flex items-center gap-2.5 text-lg font-bold text-ink">
+          <BrandMark />
+          <span>Cortiq Forms</span>
         </Link>
-        <h1 className="mt-8 font-display text-4xl font-extrabold">Terms of use</h1>
-        <p className="mt-4">
+        <p className="mt-8 text-xs font-bold uppercase tracking-[0.16em] text-accent">Legal</p>
+        <h1 className="mt-2 font-display text-4xl font-extrabold tracking-tight text-ink">Terms of use</h1>
+        <p className="mt-4 text-base leading-relaxed text-mut">
           This page is a placeholder. The full terms of use will be published before launch.
         </p>
-        <Link href="/" className="btn mt-8 inline-block">
+        <Link href="/" className="btn mt-8">
           Back to home
         </Link>
       </div>

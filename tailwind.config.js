@@ -3,10 +3,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        indigo: "rgb(var(--indigo) / <alpha-value>)",
         ink: "rgb(var(--ink) / <alpha-value>)",
-        marigold: "rgb(var(--marigold) / <alpha-value>)",
-        rani: "rgb(var(--rani) / <alpha-value>)",
         paper: "rgb(var(--paper) / <alpha-value>)",
         fg: "rgb(var(--fg) / <alpha-value>)",
         mut: "rgb(var(--mut) / <alpha-value>)",
@@ -25,12 +22,12 @@ module.exports = {
         display: ["var(--font-bricolage)", "var(--font-hind)", "sans-serif"],
       },
       borderRadius: {
-        "2xl": "1.25rem",
-        "3xl": "1.75rem",
+        "2xl": "1rem",
+        "3xl": "1.5rem",
       },
       boxShadow: {
-        soft: "0 12px 32px -16px rgb(var(--color-ink) / 0.18)",
-        lift: "0 18px 40px -18px rgb(var(--color-ink) / 0.24)",
+        soft: "0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08)",
+        lift: "0 4px 12px rgb(15 23 42 / 0.06), 0 18px 38px -16px rgb(29 78 216 / 0.16)",
       },
       transitionDuration: {
         DEFAULT: "200ms",

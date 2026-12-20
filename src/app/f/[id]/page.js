@@ -35,7 +35,7 @@ function answerText(question, value) {
 
 function Shell({ children }) {
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
+    <main className="flex min-h-screen flex-col bg-paper text-fg">
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-6 sm:px-8">
         {children}
       </div>
@@ -207,7 +207,7 @@ export default function PublicFormPage() {
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
           <span className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
-          <p className="text-lg text-muted">Opening your form…</p>
+          <p className="text-lg text-mut">Opening your form…</p>
         </div>
       </Shell>
     )
@@ -217,9 +217,9 @@ export default function PublicFormPage() {
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Cortiq Forms</p>
-          <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">Form not found</h1>
-          <p className="mt-3 max-w-md text-base text-muted">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Cortiq Forms</p>
+          <h1 className="mt-3 font-display text-3xl font-extrabold text-fg sm:text-4xl">Form not found</h1>
+          <p className="mt-3 max-w-md text-base text-mut">
             This link may have expired or the form was removed. Please check the link and try again.
           </p>
         </div>
@@ -232,8 +232,8 @@ export default function PublicFormPage() {
   const progress = phase === "form" ? ((step + 1) / questions.length) * 100 : 100
 
   return (
-    <main className="flex min-h-screen flex-col bg-cream">
-      <div className="h-1 w-full bg-line">
+    <main className="flex min-h-screen flex-col bg-paper text-fg">
+      <div className="h-1.5 w-full bg-line">
         <div
           className="h-full bg-accent transition-[width] duration-200 ease-out motion-reduce:transition-none"
           style={{ width: `${progress}%` }}
@@ -241,9 +241,9 @@ export default function PublicFormPage() {
       </div>
 
       <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-6 sm:px-8">
-        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-muted">
-          <span className="truncate">{title}</span>
-          <span className="shrink-0">
+        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-mut">
+          <span className="truncate font-display text-fg">{title}</span>
+          <span className="shrink-0 rounded-full bg-accent-soft px-3 py-0.5 text-xs font-bold text-accent-strong">
             {phase === "form" ? `${step + 1} of ${questions.length}` : phase === "review" ? "Review" : "Done"}
           </span>
         </div>
@@ -257,12 +257,12 @@ export default function PublicFormPage() {
           {phase === "form" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">
                   Question {step + 1}
                 </p>
                 <h1
                   lang={isHindi(question.text) ? "hi" : undefined}
-                  className="mt-3 break-words text-3xl font-bold leading-snug text-ink sm:text-4xl"
+                  className="mt-3 break-words font-display text-3xl font-extrabold leading-snug text-fg sm:text-4xl"
                 >
                   {question.text || "Untitled question"}
                   {question.required && <span className="ml-2 text-accent">*</span>}
@@ -270,19 +270,22 @@ export default function PublicFormPage() {
               </div>
 
               {question.type === "short" && (
-                <Input
-                  value={value || ""}
-                  onChange={(event) => setAnswer(question.id, event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter") {
-                      event.preventDefault()
-                      handleNext()
-                    }
-                  }}
-                  placeholder="Type your answer"
-                  aria-label="Your answer"
-                  className="min-h-16 text-xl"
-                />
+                <div className="space-y-2">
+                  <Input
+                    value={value || ""}
+                    onChange={(event) => setAnswer(question.id, event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault()
+                        handleNext()
+                      }
+                    }}
+                    placeholder="Type your answer"
+                    aria-label="Your answer"
+                    className="min-h-16 text-xl"
+                  />
+                  <p className="hidden text-xs text-mut sm:block">Press Enter ↵ to continue</p>
+                </div>
               )}
 
               {question.type === "paragraph" && (
@@ -292,7 +295,7 @@ export default function PublicFormPage() {
                   rows={5}
                   placeholder="Type your answer"
                   aria-label="Your answer"
-                  className="w-full rounded-2xl border border-line bg-surface px-4 py-4 text-xl text-ink placeholder:text-muted/70 transition-all duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none"
+                  className="w-full rounded-xl border border-line bg-surface px-4 py-4 text-xl text-fg placeholder:text-mut/70 transition-all duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none"
                 />
               )}
 
@@ -305,13 +308,13 @@ export default function PublicFormPage() {
                       onClick={() => selectAndAdvance(question, option)}
                       className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-semibold transition-all duration-200 motion-reduce:transition-none ${
                         value === option
-                          ? "border-accent bg-accent-soft text-ink"
-                          : "border-line bg-surface text-ink hover:border-accent"
+                          ? "border-accent bg-accent-soft text-fg shadow-soft"
+                          : "border-line bg-surface text-fg hover:border-accent"
                       }`}
                     >
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                          value === option ? "bg-accent text-white" : "bg-cream text-muted"
+                          value === option ? "bg-accent text-white" : "bg-paper text-mut"
                         }`}
                       >
                         {optionIndex + 1}
@@ -336,13 +339,13 @@ export default function PublicFormPage() {
                         aria-pressed={selected}
                         className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-semibold transition-all duration-200 motion-reduce:transition-none ${
                           selected
-                            ? "border-accent bg-accent-soft text-ink"
-                            : "border-line bg-surface text-ink hover:border-accent"
+                            ? "border-accent bg-accent-soft text-fg shadow-soft"
+                            : "border-line bg-surface text-fg hover:border-accent"
                         }`}
                       >
                         <span
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-                            selected ? "bg-accent text-white" : "bg-cream text-muted"
+                            selected ? "bg-accent text-white" : "bg-paper text-mut"
                           }`}
                         >
                           {selected ? (
@@ -367,7 +370,7 @@ export default function PublicFormPage() {
                   value={value || ""}
                   onChange={(event) => setAnswer(question.id, event.target.value)}
                   aria-label="Your answer"
-                  className="min-h-16 w-full rounded-2xl border border-line bg-surface px-4 py-4 text-xl text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                  className="min-h-16 w-full rounded-xl border border-line bg-surface px-4 py-4 text-xl text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="">Select an option</option>
                   {optionList(question).map((option, optionIndex) => (
@@ -385,10 +388,10 @@ export default function PublicFormPage() {
                       key={rating}
                       type="button"
                       onClick={() => selectAndAdvance(question, rating)}
-                      className={`flex min-h-16 items-center justify-center rounded-2xl border text-xl font-bold transition-all duration-200 motion-reduce:transition-none ${
+                      className={`flex min-h-16 items-center justify-center rounded-2xl border font-display text-xl font-extrabold transition-all duration-200 motion-reduce:transition-none ${
                         value === rating
-                          ? "border-accent bg-accent text-white"
-                          : "border-line bg-surface text-ink hover:border-accent"
+                          ? "border-accent bg-accent text-white shadow-soft"
+                          : "border-line bg-surface text-fg hover:border-accent"
                       }`}
                     >
                       {rating}
@@ -398,7 +401,7 @@ export default function PublicFormPage() {
               )}
 
               {hint && (
-                <p role="status" className="rounded-2xl bg-accent-soft px-4 py-3 text-base text-ink">
+                <p role="status" className="rounded-xl bg-accent-soft px-4 py-3 text-base font-medium text-accent-strong">
                   {hint}
                 </p>
               )}
@@ -408,25 +411,27 @@ export default function PublicFormPage() {
           {phase === "review" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Almost there</p>
-                <h1 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">Review your answers</h1>
-                <p className="mt-2 text-base text-muted">Tap Edit to change anything before submitting.</p>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Almost there</p>
+                <h1 className="mt-3 font-display text-3xl font-extrabold text-fg sm:text-4xl">
+                  Review your answers
+                </h1>
+                <p className="mt-2 text-base text-mut">Tap Edit to change anything before submitting.</p>
               </div>
               <div className="space-y-3">
                 {questions.map((item, index) => (
                   <Card key={item.id}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-mut">
                           Question {index + 1}
                         </p>
                         <p
                           lang={isHindi(item.text) ? "hi" : undefined}
-                          className="mt-1 break-words text-base font-semibold text-ink"
+                          className="mt-1 break-words text-base font-semibold text-fg"
                         >
                           {item.text || "Untitled question"}
                         </p>
-                        <p className="mt-1 break-words text-sm text-muted">
+                        <p className="mt-1 break-words text-sm text-mut">
                           {answerText(item, answers[item.id]) || "No answer"}
                         </p>
                       </div>
@@ -444,8 +449,8 @@ export default function PublicFormPage() {
               </div>
 
               {submitState.status === "error" && (
-                <div role="alert" className="rounded-2xl bg-accent-soft px-4 py-4">
-                  <p className="text-base font-semibold text-ink">{submitState.error}</p>
+                <div role="alert" className="rounded-xl bg-accent-soft px-4 py-4">
+                  <p className="text-base font-semibold text-accent-strong">{submitState.error}</p>
                   <Button onClick={submit} className="mt-3">
                     Try again
                   </Button>
@@ -456,13 +461,13 @@ export default function PublicFormPage() {
 
           {phase === "done" && (
             <div className="text-center">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-accent bg-accent-soft text-accent-strong shadow-soft">
+                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m5 12 5 5 9-9" />
                 </svg>
               </div>
-              <h1 className="mt-6 text-4xl font-bold text-ink">Thank you!</h1>
-              <p className="mt-3 text-lg text-muted">Your response has been recorded.</p>
+              <h1 className="mt-6 font-display text-4xl font-extrabold text-fg">Thank you!</h1>
+              <p className="mt-3 text-lg text-mut">Your response has been recorded.</p>
             </div>
           )}
         </div>
@@ -492,10 +497,14 @@ export default function PublicFormPage() {
                   Submitting…
                 </Button>
               ) : (
-                <Button onClick={submit}>Submit</Button>
+                <Button variant="cta" onClick={submit}>Submit</Button>
               ))}
           </div>
         )}
+
+        <p className="pb-2 text-center text-xs font-medium text-mut">
+          Powered by <span className="font-display font-bold text-fg">Cortiq Forms</span>
+        </p>
       </div>
     </main>
   )
