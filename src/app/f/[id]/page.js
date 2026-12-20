@@ -33,10 +33,31 @@ function answerText(question, value) {
   return String(value)
 }
 
+function inputHints(questionText) {
+  const lower = String(questionText || "").toLowerCase()
+  if (lower.includes("email")) return { inputMode: "email", autoComplete: "email" }
+  if (lower.includes("phone") || lower.includes("mobile") || lower.includes("whatsapp")) {
+    return { inputMode: "tel", autoComplete: "tel" }
+  }
+  if (lower.includes("name")) return { inputMode: "text", autoComplete: "name" }
+  if (lower.includes("age") || lower.includes("pin") || lower.includes("year")) {
+    return { inputMode: "numeric", autoComplete: "off" }
+  }
+  return { inputMode: "text", autoComplete: "off" }
+}
+
+function scrollFocusedIntoView(event) {
+  const target = event.currentTarget
+  if (!target || typeof target.scrollIntoView !== "function") return
+  setTimeout(() => {
+    target.scrollIntoView({ block: "center", behavior: "smooth" })
+  }, 120)
+}
+
 function Shell({ children }) {
   return (
-    <main className="flex min-h-screen flex-col bg-paper text-fg">
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-6 sm:px-8">
+    <main className="flex min-h-screen min-h-[100dvh] flex-col bg-paper text-ink">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-6 sm:px-6">
         {children}
       </div>
     </main>
@@ -206,8 +227,8 @@ export default function PublicFormPage() {
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-          <span className="h-10 w-10 animate-spin rounded-full border-4 border-line border-t-accent" />
-          <p className="text-lg text-mut">Opening your form…</p>
+          <span className="h-9 w-9 animate-spin rounded-full border-4 border-line border-t-ink" />
+          <p className="text-base font-medium text-mut">Opening your form…</p>
         </div>
       </Shell>
     )
@@ -217,8 +238,8 @@ export default function PublicFormPage() {
     return (
       <Shell>
         <div className="flex flex-1 flex-col items-center justify-center text-center">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Cortiq Forms</p>
-          <h1 className="mt-3 font-display text-3xl font-extrabold text-fg sm:text-4xl">Form not found</h1>
+          <p className="text-sm font-semibold text-mut">Cortiq Forms</p>
+          <h1 className="mt-2 font-display text-3xl text-ink sm:text-4xl">Form not found</h1>
           <p className="mt-3 max-w-md text-base text-mut">
             This link may have expired or the form was removed. Please check the link and try again.
           </p>
@@ -230,42 +251,46 @@ export default function PublicFormPage() {
   const question = questions[step]
   const value = answers[question?.id]
   const progress = phase === "form" ? ((step + 1) / questions.length) * 100 : 100
+  const hints = inputHints(question?.text)
+  const questionHindi = isHindi(question?.text)
 
   return (
-    <main className="flex min-h-screen flex-col bg-paper text-fg">
-      <div className="h-1.5 w-full bg-line">
-        <div
-          className="h-full bg-accent transition-[width] duration-200 ease-out motion-reduce:transition-none"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
+    <main className="flex min-h-screen min-h-[100dvh] flex-col bg-paper text-ink">
+      <div className="sticky top-0 z-20 bg-paper">
+        <div className="h-1.5 w-full bg-accent-soft">
+          <div
+            className="h-full bg-ink transition-[width] duration-200 ease-out motion-reduce:transition-none"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-5 py-6 sm:px-8">
-        <div className="flex items-center justify-between gap-3 text-sm font-semibold text-mut">
-          <span className="truncate font-display text-fg">{title}</span>
-          <span className="shrink-0 rounded-full bg-accent-soft px-3 py-0.5 text-xs font-bold text-accent-strong">
+        <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-mut sm:px-6">
+          <span className="truncate text-ink">{title}</span>
+          <span className="shrink-0 rounded-full border border-line bg-cream px-3 py-0.5 text-sm font-semibold text-ink">
             {phase === "form" ? `${step + 1} of ${questions.length}` : phase === "review" ? "Review" : "Done"}
           </span>
         </div>
+      </div>
 
+      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
         <div
           key={`${phase}-${step}`}
-          className={`flex flex-1 flex-col justify-center py-8 ${
+          className={`mx-auto flex min-h-full w-full max-w-xl flex-col justify-center ${
             direction === "back" ? "animate-step-back" : "animate-step-in"
           }`}
         >
           {phase === "form" && (
             <div className="space-y-6">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">
-                  Question {step + 1}
-                </p>
+                <p className="text-sm font-medium text-mut">Question {step + 1}</p>
                 <h1
-                  lang={isHindi(question.text) ? "hi" : undefined}
-                  className="mt-3 break-words font-display text-3xl font-extrabold leading-snug text-fg sm:text-4xl"
+                  lang={questionHindi ? "hi" : undefined}
+                  className={`mt-2 break-words font-display text-[26px] text-ink sm:text-[32px] ${
+                    questionHindi ? "font-devanagari leading-[1.5]" : "leading-[1.25]"
+                  }`}
                 >
                   {question.text || "Untitled question"}
-                  {question.required && <span className="ml-2 text-accent">*</span>}
+                  {question.required && <span className="ml-1.5 text-ink">*</span>}
                 </h1>
               </div>
 
@@ -273,6 +298,10 @@ export default function PublicFormPage() {
                 <div className="space-y-2">
                   <Input
                     value={value || ""}
+                    inputMode={hints.inputMode}
+                    autoComplete={hints.autoComplete}
+                    enterKeyHint={step === questions.length - 1 ? "done" : "next"}
+                    onFocus={scrollFocusedIntoView}
                     onChange={(event) => setAnswer(question.id, event.target.value)}
                     onKeyDown={(event) => {
                       if (event.key === "Enter") {
@@ -282,70 +311,80 @@ export default function PublicFormPage() {
                     }}
                     placeholder="Type your answer"
                     aria-label="Your answer"
-                    className="min-h-16 text-xl"
+                    className="min-h-[52px] text-base sm:text-lg"
                   />
-                  <p className="hidden text-xs text-mut sm:block">Press Enter ↵ to continue</p>
+                  <p className="hidden text-sm text-mut sm:block">Press Enter to continue</p>
                 </div>
               )}
 
               {question.type === "paragraph" && (
                 <textarea
                   value={value || ""}
+                  onFocus={scrollFocusedIntoView}
                   onChange={(event) => setAnswer(question.id, event.target.value)}
-                  rows={5}
+                  rows={4}
                   placeholder="Type your answer"
                   aria-label="Your answer"
-                  className="w-full rounded-xl border border-line bg-surface px-4 py-4 text-xl text-fg placeholder:text-mut/70 transition-all duration-200 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none"
+                  className="w-full rounded-xl border border-line bg-surface px-4 py-3.5 text-base text-ink placeholder:text-muted transition-colors duration-150 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 motion-reduce:transition-none sm:text-lg"
                 />
               )}
 
               {question.type === "multiple" && (
-                <div className="space-y-3">
-                  {optionList(question).map((option, optionIndex) => (
-                    <button
-                      key={optionIndex}
-                      type="button"
-                      onClick={() => selectAndAdvance(question, option)}
-                      className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-semibold transition-all duration-200 motion-reduce:transition-none ${
-                        value === option
-                          ? "border-accent bg-accent-soft text-fg shadow-soft"
-                          : "border-line bg-surface text-fg hover:border-accent"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                          value === option ? "bg-accent text-white" : "bg-paper text-mut"
+                <div className="space-y-2.5">
+                  {optionList(question).map((option, optionIndex) => {
+                    const selected = value === option
+                    const optionHindi = isHindi(option)
+                    return (
+                      <button
+                        key={optionIndex}
+                        type="button"
+                        onClick={() => selectAndAdvance(question, option)}
+                        aria-pressed={selected}
+                        className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                          selected
+                            ? "border-2 border-ink bg-ink text-white"
+                            : "border-line bg-surface text-ink"
                         }`}
                       >
-                        {optionIndex + 1}
-                      </span>
-                      <span lang={isHindi(option) ? "hi" : undefined} className="break-words">
-                        {option}
-                      </span>
-                    </button>
-                  ))}
+                        <span
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${
+                            selected ? "bg-white text-ink" : "bg-accent-soft text-ink"
+                          }`}
+                        >
+                          {optionIndex + 1}
+                        </span>
+                        <span
+                          lang={optionHindi ? "hi" : undefined}
+                          className={`break-words ${optionHindi ? "leading-[1.5]" : "leading-snug"}`}
+                        >
+                          {option}
+                        </span>
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
               {question.type === "checkboxes" && (
-                <div className="space-y-3">
+                <div className="space-y-2.5">
                   {optionList(question).map((option, optionIndex) => {
                     const selected = Array.isArray(value) && value.includes(option)
+                    const optionHindi = isHindi(option)
                     return (
                       <button
                         key={optionIndex}
                         type="button"
                         onClick={() => toggleCheckbox(question, option)}
                         aria-pressed={selected}
-                        className={`flex min-h-14 w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left text-lg font-semibold transition-all duration-200 motion-reduce:transition-none ${
+                        className={`flex min-h-[52px] w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
                           selected
-                            ? "border-accent bg-accent-soft text-fg shadow-soft"
-                            : "border-line bg-surface text-fg hover:border-accent"
+                            ? "border-2 border-ink bg-ink text-white"
+                            : "border-line bg-surface text-ink"
                         }`}
                       >
                         <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold ${
-                            selected ? "bg-accent text-white" : "bg-paper text-mut"
+                          className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-sm font-semibold ${
+                            selected ? "bg-white text-ink" : "bg-accent-soft text-ink"
                           }`}
                         >
                           {selected ? (
@@ -356,7 +395,10 @@ export default function PublicFormPage() {
                             optionIndex + 1
                           )}
                         </span>
-                        <span lang={isHindi(option) ? "hi" : undefined} className="break-words">
+                        <span
+                          lang={optionHindi ? "hi" : undefined}
+                          className={`break-words ${optionHindi ? "leading-[1.5]" : "leading-snug"}`}
+                        >
                           {option}
                         </span>
                       </button>
@@ -368,9 +410,10 @@ export default function PublicFormPage() {
               {question.type === "dropdown" && (
                 <select
                   value={value || ""}
+                  onFocus={scrollFocusedIntoView}
                   onChange={(event) => setAnswer(question.id, event.target.value)}
                   aria-label="Your answer"
-                  className="min-h-16 w-full rounded-xl border border-line bg-surface px-4 py-4 text-xl text-fg focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
+                  className="min-h-[52px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 sm:text-lg"
                 >
                   <option value="">Select an option</option>
                   {optionList(question).map((option, optionIndex) => (
@@ -383,25 +426,29 @@ export default function PublicFormPage() {
 
               {question.type === "rating" && (
                 <div className="grid grid-cols-5 gap-2">
-                  {[1, 2, 3, 4, 5].map((rating) => (
-                    <button
-                      key={rating}
-                      type="button"
-                      onClick={() => selectAndAdvance(question, rating)}
-                      className={`flex min-h-16 items-center justify-center rounded-2xl border font-display text-xl font-extrabold transition-all duration-200 motion-reduce:transition-none ${
-                        value === rating
-                          ? "border-accent bg-accent text-white shadow-soft"
-                          : "border-line bg-surface text-fg hover:border-accent"
-                      }`}
-                    >
-                      {rating}
-                    </button>
-                  ))}
+                  {[1, 2, 3, 4, 5].map((rating) => {
+                    const selected = value === rating
+                    return (
+                      <button
+                        key={rating}
+                        type="button"
+                        onClick={() => selectAndAdvance(question, rating)}
+                        aria-pressed={selected}
+                        className={`flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border text-lg font-bold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                          selected
+                            ? "border-2 border-ink bg-ink text-white"
+                            : "border-line bg-surface text-ink"
+                        }`}
+                      >
+                        {rating}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
               {hint && (
-                <p role="status" className="rounded-xl bg-accent-soft px-4 py-3 text-base font-medium text-accent-strong">
+                <p role="status" className="rounded-xl border border-line bg-cream px-4 py-3 text-base font-medium text-ink">
                   {hint}
                 </p>
               )}
@@ -409,25 +456,23 @@ export default function PublicFormPage() {
           )}
 
           {phase === "review" && (
-            <div className="space-y-6">
+            <div className="space-y-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Almost there</p>
-                <h1 className="mt-3 font-display text-3xl font-extrabold text-fg sm:text-4xl">
+                <p className="text-sm font-medium text-mut">Almost there</p>
+                <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">
                   Review your answers
                 </h1>
                 <p className="mt-2 text-base text-mut">Tap Edit to change anything before submitting.</p>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {questions.map((item, index) => (
-                  <Card key={item.id}>
+                  <Card key={item.id} className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-mut">
-                          Question {index + 1}
-                        </p>
+                        <p className="text-sm font-medium text-mut">Question {index + 1}</p>
                         <p
                           lang={isHindi(item.text) ? "hi" : undefined}
-                          className="mt-1 break-words text-base font-semibold text-fg"
+                          className="mt-1 break-words text-base font-semibold text-ink"
                         >
                           {item.text || "Untitled question"}
                         </p>
@@ -439,7 +484,7 @@ export default function PublicFormPage() {
                         type="button"
                         onClick={() => editFromReview(index)}
                         disabled={submitState.status === "submitting"}
-                        className="shrink-0 rounded-xl px-3 py-2 text-sm font-semibold text-accent-strong transition-all duration-200 hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none"
+                        className="min-h-[44px] shrink-0 rounded-full border border-line px-4 text-sm font-semibold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         Edit
                       </button>
@@ -449,9 +494,9 @@ export default function PublicFormPage() {
               </div>
 
               {submitState.status === "error" && (
-                <div role="alert" className="rounded-xl bg-accent-soft px-4 py-4">
-                  <p className="text-base font-semibold text-accent-strong">{submitState.error}</p>
-                  <Button onClick={submit} className="mt-3">
+                <div role="alert" className="rounded-xl border border-line bg-cream px-4 py-4">
+                  <p className="text-base font-semibold text-ink">{submitState.error}</p>
+                  <Button onClick={submit} className="mt-3 w-full sm:w-auto">
                     Try again
                   </Button>
                 </div>
@@ -460,36 +505,43 @@ export default function PublicFormPage() {
           )}
 
           {phase === "done" && (
-            <div className="text-center">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-accent bg-accent-soft text-accent-strong shadow-soft">
-                <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <div className="py-8 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-ink bg-ink text-white">
+                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="m5 12 5 5 9-9" />
                 </svg>
               </div>
-              <h1 className="mt-6 font-display text-4xl font-extrabold text-fg">Thank you!</h1>
-              <p className="mt-3 text-lg text-mut">Your response has been recorded.</p>
+              <h1 className="mt-5 font-display text-4xl text-ink">Thank you!</h1>
+              <p className="mt-2 text-base text-mut">Your response has been recorded.</p>
             </div>
           )}
         </div>
+      </div>
 
-        {phase !== "done" && (
-          <div className="flex items-center justify-between gap-3 pb-4">
-            <Button
-              variant="ghost"
-              onClick={handleBack}
-              disabled={(phase === "form" && step === 0) || submitState.status === "submitting"}
-              className={phase === "form" && step === 0 ? "invisible" : ""}
-            >
-              Back
-            </Button>
+      {phase !== "done" && (
+        <div
+          className="sticky bottom-0 z-20 border-t border-line bg-white/95 px-4 pt-3 backdrop-blur-sm sm:px-6"
+          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="mx-auto flex w-full max-w-xl items-center gap-3">
+            {!(phase === "form" && step === 0) && (
+              <Button
+                variant="secondary"
+                onClick={handleBack}
+                disabled={submitState.status === "submitting"}
+                className="min-h-[48px] px-5"
+              >
+                Back
+              </Button>
+            )}
             {phase === "form" && (
-              <Button onClick={handleNext}>
+              <Button onClick={handleNext} className="min-h-[48px] flex-1 sm:ml-auto sm:flex-none sm:min-w-[140px]">
                 {step === questions.length - 1 ? "Review" : "Next"}
               </Button>
             )}
             {phase === "review" &&
               (submitState.status === "submitting" ? (
-                <Button disabled aria-busy="true">
+                <Button disabled aria-busy="true" className="min-h-[48px] flex-1 sm:ml-auto sm:flex-none sm:min-w-[160px]">
                   <span
                     aria-hidden="true"
                     className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
@@ -497,15 +549,13 @@ export default function PublicFormPage() {
                   Submitting…
                 </Button>
               ) : (
-                <Button variant="cta" onClick={submit}>Submit</Button>
+                <Button onClick={submit} className="min-h-[48px] flex-1 sm:ml-auto sm:flex-none sm:min-w-[160px]">
+                  Submit
+                </Button>
               ))}
           </div>
-        )}
-
-        <p className="pb-2 text-center text-xs font-medium text-mut">
-          Powered by <span className="font-display font-bold text-fg">Cortiq Forms</span>
-        </p>
-      </div>
+        </div>
+      )}
     </main>
   )
 }

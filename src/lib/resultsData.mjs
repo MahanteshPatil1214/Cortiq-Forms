@@ -1,8 +1,8 @@
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
-const WEEK_COLORS = ["#1D4ED8", "#3B82F6", "#60A5FA", "#10B981", "#6366F1", "#0EA5E9", "#1D4ED8"]
-const SOURCE_COLORS = ["#1D4ED8", "#10B981", "#6366F1", "#F59E0B", "#0EA5E9", "#64748B"]
-const RATING_COLORS = ["#10B981", "#3B82F6", "#6366F1", "#F59E0B", "#EF4444"]
+const WEEK_COLORS = ["#111111", "#27272A", "#3F3F46", "#52525B", "#71717A", "#3F3F46", "#111111"]
+const SOURCE_COLORS = ["#111111", "#3F3F46", "#71717A", "#A1A1AA", "#D4D4D8", "#52525B"]
+const RATING_COLORS = ["#111111", "#27272A", "#52525B", "#71717A", "#A1A1AA"]
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 export function parseQuestions(value) {

@@ -18,16 +18,17 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-hind)", "system-ui", "sans-serif"],
-        display: ["var(--font-bricolage)", "var(--font-hind)", "sans-serif"],
+        sans: ["var(--font-dm-sans)", "var(--font-noto-devanagari)", "system-ui", "sans-serif"],
+        display: ["var(--font-instrument-serif)", "Georgia", "serif"],
+        devanagari: ["var(--font-noto-devanagari)", "var(--font-dm-sans)", "sans-serif"],
       },
       borderRadius: {
         "2xl": "1rem",
         "3xl": "1.5rem",
       },
       boxShadow: {
-        soft: "0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08)",
-        lift: "0 4px 12px rgb(15 23 42 / 0.06), 0 18px 38px -16px rgb(29 78 216 / 0.16)",
+        soft: "0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px -14px rgb(17 17 17 / 0.1)",
+        lift: "0 4px 12px rgb(17 17 17 / 0.08), 0 18px 38px -16px rgb(17 17 17 / 0.14)",
       },
       transitionDuration: {
         DEFAULT: "200ms",

@@ -25,7 +25,7 @@ export default function PhoneDemo({ lang, formId }) {
     timer.current = setTimeout(() => {
       setStep((current) => Math.min(current + 1, form.questions.length))
       setHit(null)
-    }, 220)
+    }, 250)
   }
 
   function playAgain() {
@@ -41,55 +41,54 @@ export default function PhoneDemo({ lang, formId }) {
 
   return (
     <div
-      className="w-full max-w-[560px] overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
+      className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
       aria-live="polite"
     >
-      <div className="flex items-center justify-between border-b border-line bg-cream/60 px-6 py-3.5">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-ink">
-          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" />
-          <span lang={lang === "hi" ? "hi" : undefined}>{form.title}</span>
-        </div>
-        <span className="text-xs font-semibold text-muted">
+      <div className="flex items-center justify-between border-b border-line bg-cream px-5 py-3">
+        <span lang={lang === "hi" ? "hi" : undefined} className="text-sm font-semibold text-ink">
+          {form.title}
+        </span>
+        <span className="text-sm font-medium text-mut">
           {done ? `${total} of ${total}` : `${step + 1} of ${total}`}
         </span>
       </div>
 
-      <div className="h-1 w-full bg-line/60">
+      <div className="h-1 w-full bg-accent-soft">
         <div
-          className="h-full bg-accent transition-[width] duration-200 ease-out"
+          className="h-full bg-ink transition-[width] duration-200 ease-out motion-reduce:transition-none"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <div className="p-6 sm:p-8">
+      <div className="p-5 sm:p-7">
         {done ? (
-          <div className="py-6 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-xl font-bold text-emerald-600">
+          <div className="py-5 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ink text-lg font-bold text-white">
               ✓
             </div>
-            <h3 lang={lang === "hi" ? "hi" : undefined} className="mt-4 font-display text-2xl font-bold text-ink">
+            <h3 lang={lang === "hi" ? "hi" : undefined} className="mt-4 font-display text-2xl text-ink">
               {copy.done}
             </h3>
             <button
               type="button"
               lang={lang === "hi" ? "hi" : undefined}
               onClick={playAgain}
-              className="mt-4 text-sm font-semibold text-accent hover:underline"
+              className="mt-3 min-h-[44px] px-4 text-sm font-semibold text-ink underline underline-offset-4"
             >
               {copy.again}
             </button>
           </div>
         ) : (
           <div>
-            <p className="text-xs font-bold text-accent">Question {step + 1}</p>
+            <p className="text-sm font-medium text-mut">Question {step + 1}</p>
             <h3
               lang={lang === "hi" ? "hi" : undefined}
-              className="mt-2 font-display text-xl font-bold text-ink sm:text-2xl"
+              className="mt-1.5 font-display text-2xl leading-[1.25] text-ink sm:text-[28px]"
             >
-              {question.prompt} <span className="text-rose-500">*</span>
+              {question.prompt}
             </h3>
 
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-4 space-y-2">
               {question.options.map((option) => {
                 const selected = hit === option
                 return (
@@ -98,16 +97,15 @@ export default function PhoneDemo({ lang, formId }) {
                     type="button"
                     lang={lang === "hi" ? "hi" : undefined}
                     onClick={() => choose(option)}
-                    className={`flex w-full items-center justify-between rounded-xl border px-4 py-3.5 text-left text-sm font-medium transition-all ${
+                    aria-pressed={selected}
+                    className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors motion-reduce:transition-none ${
                       selected
-                        ? "border-accent bg-accent-soft text-accent-strong"
-                        : "border-line bg-white text-ink hover:border-slate-300 hover:bg-cream/60"
+                        ? "border-2 border-ink bg-ink text-white"
+                        : "border-line bg-white text-ink"
                     }`}
                   >
                     <span>{option}</span>
-                    <span className="text-slate-400" aria-hidden="true">
-                      ›
-                    </span>
+                    <span aria-hidden="true">›</span>
                   </button>
                 )
               })}

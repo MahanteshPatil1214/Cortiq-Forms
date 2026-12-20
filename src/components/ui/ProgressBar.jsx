@@ -11,7 +11,7 @@ export default function ProgressBar({ value = 0, max = 100, label }) {
         </div>
       )}
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-accent-soft"
+        className="h-1.5 w-full overflow-hidden rounded-full bg-accent-soft"
         role="progressbar"
         aria-valuenow={rounded}
         aria-valuemin={0}
@@ -19,7 +19,7 @@ export default function ProgressBar({ value = 0, max = 100, label }) {
         aria-label={label || "Progress"}
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-200 ease-out motion-reduce:transition-none"
+          className="h-full rounded-full bg-ink transition-[width] duration-200 ease-out motion-reduce:transition-none"
           style={{ width: `${percent}%` }}
         />
       </div>

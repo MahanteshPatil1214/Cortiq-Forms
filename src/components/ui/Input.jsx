@@ -4,7 +4,7 @@ const Input = forwardRef(function Input({ className = "", ...props }, ref) {
   return (
     <input
       ref={ref}
-      className={`min-h-12 w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-fg placeholder:text-mut/70 transition-all duration-200 ease-out focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 motion-reduce:transition-none ${className}`}
+      className={`min-h-[48px] w-full rounded-xl border border-line bg-surface px-4 py-3 text-base text-ink placeholder:text-muted transition-colors duration-150 focus:border-ink focus:outline-none focus:ring-2 focus:ring-ink/15 motion-reduce:transition-none ${className}`}
       {...props}
     />
   )

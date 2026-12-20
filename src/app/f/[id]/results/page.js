@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useParams, useRouter } from "next/navigation"
 
@@ -13,93 +14,29 @@ import { deleteFormCopy } from "../../../../lib/deleteFormCopy.mjs"
 import { buildResults, parseQuestions, resultsLabels } from "../../../../lib/resultsData.mjs"
 import { supabase } from "../../../../lib/supabase"
 
+const ResultsCharts = dynamic(
+  () => import("../../../../components/results/ResultsCharts"),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="h-[310px] rounded-2xl border border-line bg-white" />
+          <div className="h-[310px] rounded-2xl border border-line bg-white" />
+        </div>
+        <div className="h-[260px] rounded-2xl border border-line bg-white" />
+      </div>
+    ),
+  },
+)
+
 function StatCard({ label, value, note }) {
   return (
-    <Card>
-      <p className="text-xs font-bold uppercase tracking-[0.16em] text-mut">{label}</p>
-      <p className="mt-3 font-display text-4xl font-extrabold tracking-tight text-fg sm:text-5xl">{value}</p>
-      <p className="mt-2 text-sm font-medium text-accent-strong">{note}</p>
+    <Card className="p-5">
+      <p className="text-sm font-medium text-mut">{label}</p>
+      <p className="mt-2 font-display text-4xl text-ink sm:text-5xl">{value}</p>
+      <p className="mt-1.5 text-sm text-mut">{note}</p>
     </Card>
-  )
-}
-
-function BarChart({ data }) {
-  const max = Math.max(...data.map((item) => item.value), 1)
-
-  return (
-    <div className="flex h-52 items-end gap-2 sm:gap-3">
-      {data.map((item) => (
-        <div key={item.day} className="flex h-full flex-1 flex-col items-center gap-2">
-          <span className="text-xs font-semibold text-muted">{item.value}</span>
-          <div className="flex w-full flex-1 items-end">
-            <div
-              className="w-full rounded-t-xl transition-[height] duration-200 ease-out motion-reduce:transition-none"
-              style={{ height: `${(item.value / max) * 100}%`, backgroundColor: item.color }}
-            />
-          </div>
-          <span className="text-xs font-medium text-muted">{item.day}</span>
-        </div>
-      ))}
-    </div>
-  )
-}
-
-function DonutChart({ data }) {
-  const total = data.reduce((sum, item) => sum + item.value, 0)
-  let start = 0
-  const stops = data
-    .map((item) => {
-      const from = (start / total) * 100
-      start += item.value
-      const to = (start / total) * 100
-      return `${item.color} ${from}% ${to}%`
-    })
-    .join(", ")
-
-  return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row">
-      <div
-        className="flex h-40 w-40 shrink-0 items-center justify-center rounded-full"
-        style={{ background: `conic-gradient(${stops})` }}
-      >
-        <div className="flex h-28 w-28 items-center justify-center rounded-full bg-surface">
-          <div className="text-center">
-            <p className="text-2xl font-bold text-ink">{total}</p>
-            <p className="text-xs text-muted">percent</p>
-          </div>
-        </div>
-      </div>
-      <ul className="w-full space-y-2">
-        {data.map((item) => (
-          <li key={item.label} className="flex items-center justify-between text-sm">
-            <span className="flex items-center gap-2 text-muted">
-              <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: item.color }} />
-              {item.label}
-            </span>
-            <span className="font-semibold text-ink">{item.value}%</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function RatingBars({ data }) {
-  return (
-    <div className="space-y-3">
-      {data.map((item) => (
-        <div key={item.label} className="flex items-center gap-3">
-          <span className="w-16 shrink-0 text-sm font-medium text-muted">{item.label}</span>
-          <div className="h-3 flex-1 overflow-hidden rounded-full bg-cream">
-            <div
-              className="h-full rounded-full transition-[width] duration-200 ease-out motion-reduce:transition-none"
-              style={{ width: `${item.value}%`, backgroundColor: item.color }}
-            />
-          </div>
-          <span className="w-10 shrink-0 text-right text-sm font-semibold text-ink">{item.value}%</span>
-        </div>
-      ))}
-    </div>
   )
 }
 
@@ -199,18 +136,18 @@ export default function ResultsPage() {
 
   if (access === "forbidden") {
     return (
-      <div className="min-h-screen bg-paper text-fg">
+      <div className="min-h-screen bg-cream text-ink">
         <AppHeader />
-        <main className="mx-auto flex min-h-[calc(100vh-4.25rem)] max-w-lg items-center justify-center px-4">
+        <main className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-lg items-center justify-center px-4">
           <Card className="w-full p-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">Private results</p>
-            <h1 className="mt-2 font-display text-2xl font-extrabold text-ink">
+            <p className="text-sm font-medium text-mut">Private results</p>
+            <h1 className="mt-2 font-display text-3xl text-ink">
               This page is only for the form owner
             </h1>
-            <p className="mt-2 text-sm text-mut">
+            <p className="mt-2 text-base text-mut">
               Sign in with the account that created this form to view its responses.
             </p>
-            <Link href="/forms" className="btn mt-6 px-5 py-2.5 text-sm">
+            <Link href="/forms" className="btn mt-6">
               Back to my forms
             </Link>
           </Card>
@@ -221,11 +158,11 @@ export default function ResultsPage() {
 
   if (access === "loading" || !data) {
     return (
-      <div className="min-h-screen bg-paper text-fg">
+      <div className="min-h-screen bg-cream text-ink">
         <AppHeader />
-        <main className="flex min-h-[calc(100vh-4.25rem)] items-center justify-center px-4">
+        <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
           <div className="flex items-center gap-3 text-mut">
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-accent" />
+            <span className="h-6 w-6 animate-spin rounded-full border-2 border-line border-t-ink" />
             <p className="text-base font-semibold">Loading responses…</p>
           </div>
         </main>
@@ -245,21 +182,21 @@ export default function ResultsPage() {
   const selectedResponse = RESPONSES.find((item) => item.id === selectedId) || null
 
   return (
-    <div className="min-h-screen bg-paper text-fg">
+    <div className="min-h-screen bg-cream text-ink">
       <AppHeader />
-      <main className="px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-6xl space-y-6">
+      <main className="px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl space-y-6">
           <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-strong">Results</p>
-              <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-fg sm:text-4xl">
+              <p className="text-sm font-medium text-mut">Results</p>
+              <h1 className="mt-1 font-display text-3xl text-ink sm:text-4xl">
                 {source.title && source.title !== "form" ? source.title : "Form responses"}
               </h1>
-              <p className="mt-1 text-base text-mut">Form {id} · live results</p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+
+            <div className="flex flex-wrap items-center gap-2">
               <div
-                className="inline-flex items-center self-start rounded-full border border-line bg-cream p-0.5 text-xs font-semibold sm:self-auto"
+                className="inline-flex min-h-[44px] items-center rounded-full border border-line bg-white p-1 text-xs font-semibold"
                 role="group"
                 aria-label="Results language"
               >
@@ -267,8 +204,8 @@ export default function ResultsPage() {
                   type="button"
                   onClick={() => setLang("en")}
                   aria-pressed={lang === "en"}
-                  className={`rounded-full px-2.5 py-1 transition-colors ${
-                    lang === "en" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+                  className={`min-h-[36px] rounded-full px-3 transition-colors ${
+                    lang === "en" ? "bg-ink text-white" : "text-mut hover:text-ink"
                   }`}
                 >
                   EN
@@ -278,22 +215,30 @@ export default function ResultsPage() {
                   lang="hi"
                   onClick={() => setLang("hi")}
                   aria-pressed={lang === "hi"}
-                  className={`rounded-full px-2.5 py-1 transition-colors ${
-                    lang === "hi" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+                  className={`min-h-[36px] rounded-full px-3 transition-colors ${
+                    lang === "hi" ? "bg-ink text-white" : "text-mut hover:text-ink"
                   }`}
                 >
-                  हिन्दी
+                  हि
                 </button>
               </div>
-              <Button variant="secondary" onClick={exportCsv} disabled={RESPONSES.length === 0}>
+
+              <Button
+                variant="secondary"
+                onClick={exportCsv}
+                disabled={RESPONSES.length === 0}
+                className="min-h-[44px] px-4 py-2 text-sm"
+              >
                 Export CSV
               </Button>
+
               <Link
                 href={`/f/${id}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-surface px-5 py-3 text-base font-semibold text-fg transition-all duration-200 hover:border-accent hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent motion-reduce:transition-none"
+                className="btn-outline min-h-[44px] px-4 py-2 text-sm"
               >
                 Open form
               </Link>
+
               {access === "allowed" && (
                 <div className="relative">
                   <button
@@ -302,14 +247,14 @@ export default function ResultsPage() {
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
                     aria-label={dCopy.moreActions}
-                    className="inline-flex min-h-12 w-12 items-center justify-center rounded-xl border border-line bg-surface text-base font-bold text-fg transition-colors hover:border-slate-300 hover:bg-cream"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-white text-base font-bold text-ink hover:border-ink"
                   >
                     ⋯
                   </button>
                   {menuOpen && (
                     <div
                       role="menu"
-                      className="absolute right-0 z-30 mt-2 w-48 rounded-xl border border-line bg-white p-1.5 shadow-soft"
+                      className="absolute right-0 z-30 mt-2 w-48 rounded-2xl border border-line bg-white p-1.5 shadow-soft"
                     >
                       <button
                         type="button"
@@ -319,7 +264,7 @@ export default function ResultsPage() {
                           setMenuOpen(false)
                           setDeleteOpen(true)
                         }}
-                        className="flex w-full items-center rounded-lg px-3 py-2 text-left text-sm font-semibold text-rose-600 transition-colors hover:bg-rose-50"
+                        className="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-semibold text-ink hover:bg-cream"
                       >
                         {dCopy.deleteForm}
                       </button>
@@ -332,72 +277,46 @@ export default function ResultsPage() {
 
           {RESPONSES.length === 0 ? (
             <Card className="py-16 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent-soft text-accent-strong">
-                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 5h16v14H4z" />
-                  <path d="M8 10h8M8 14h5" />
-                </svg>
-              </div>
-              <h2 className="mt-5 font-display text-2xl font-bold text-fg">No responses yet</h2>
+              <h2 className="font-display text-3xl text-ink">No responses yet</h2>
               <p className="mx-auto mt-2 max-w-md text-base text-mut">
                 Share your form and answers will show up here as soon as someone replies.
               </p>
             </Card>
           ) : (
             <>
-              <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {STATS.map((stat) => (
                   <StatCard key={stat.label} {...stat} />
                 ))}
               </section>
 
-              <section className="grid gap-6 lg:grid-cols-2">
-                <Card>
-                  <h2 className="font-display text-lg font-bold text-fg">Responses this week</h2>
-                  <p className="mt-1 text-sm text-mut">Daily submissions</p>
-                  <div className="mt-5">
-                    <BarChart data={WEEK} />
-                  </div>
-                </Card>
-
-                <Card>
-                  <h2 className="font-display text-lg font-bold text-fg">Where people found you</h2>
-                  <p className="mt-1 text-sm text-mut">Share channel breakdown</p>
-                  <div className="mt-5">
-                    <DonutChart data={SOURCES} />
-                  </div>
-                </Card>
-              </section>
-
-              <Card>
-                <h2 className="font-display text-lg font-bold text-fg">Rating breakdown</h2>
-                <p className="mt-1 text-sm text-mut">How respondents rated the experience</p>
-                <div className="mt-5">
-                  <RatingBars data={RATINGS} />
-                </div>
-              </Card>
+              <ResultsCharts week={WEEK} sources={SOURCES} ratings={RATINGS} />
 
               <Card>
                 <div className="flex items-end justify-between gap-4">
                   <div>
-                    <h2 className="font-display text-lg font-bold text-fg">Recent responses</h2>
-                    <p className="mt-1 text-sm text-mut">Scroll sideways to see all columns</p>
+                    <h2 className="font-display text-2xl text-ink">Recent responses</h2>
+                    <p className="mt-1 text-sm text-mut">Tap a row to view all answers</p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent-strong">
+                  <span className="shrink-0 rounded-full bg-accent-soft px-3 py-1 text-sm font-semibold text-ink">
                     {RESPONSES.length} shown
                   </span>
                 </div>
+
                 <div className="mt-5 overflow-x-auto">
-                  <table className="w-full min-w-[720px] text-left text-sm">
+                  <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-line text-xs font-bold uppercase tracking-wide text-mut">
-                        <th className="py-3 pr-6" lang={lang === "hi" ? "hi" : undefined}>
+                      <tr className="border-b border-line text-sm font-semibold text-mut">
+                        <th
+                          className="sticky left-0 z-10 bg-white py-3 pr-4 shadow-[2px_0_6px_-2px_rgba(17,17,17,0.06)]"
+                          lang={lang === "hi" ? "hi" : undefined}
+                        >
                           {labels.respondent}
                         </th>
-                        <th className="py-3 pr-6">Submitted</th>
-                        <th className="py-3 pr-6">Source</th>
-                        <th className="py-3 pr-6">Time</th>
-                        <th className="py-3">Status</th>
+                        <th className="py-3 px-4">Submitted</th>
+                        <th className="py-3 px-4">Source</th>
+                        <th className="py-3 px-4">Time</th>
+                        <th className="py-3 pl-4">Status</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -412,20 +331,23 @@ export default function ResultsPage() {
                               setSelectedId(response.id)
                             }
                           }}
-                          className="cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-cream/60"
+                          className="cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-cream"
                         >
-                          <td className="py-4 pr-6 font-semibold text-fg" lang={lang === "hi" ? "hi" : undefined}>
+                          <td
+                            className="sticky left-0 z-10 bg-white py-4 pr-4 font-semibold text-ink shadow-[2px_0_6px_-2px_rgba(17,17,17,0.06)]"
+                            lang={lang === "hi" ? "hi" : undefined}
+                          >
                             {response.name}
                           </td>
-                          <td className="py-4 pr-6 text-mut">{response.submitted}</td>
-                          <td className="py-4 pr-6 text-mut">{response.source}</td>
-                          <td className="py-4 pr-6 text-mut">{response.time}</td>
-                          <td className="py-4">
+                          <td className="py-4 px-4 text-mut">{response.submitted}</td>
+                          <td className="py-4 px-4 text-mut">{response.source}</td>
+                          <td className="py-4 px-4 text-mut">{response.time}</td>
+                          <td className="py-4 pl-4">
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-semibold ${
                                 response.status === "Complete"
-                                  ? "bg-accent-soft text-accent-strong"
-                                  : "bg-paper text-mut"
+                                  ? "bg-ink text-white"
+                                  : "bg-cream text-mut"
                               }`}
                             >
                               {response.status}
@@ -454,10 +376,10 @@ export default function ResultsPage() {
             className="flex h-full w-full max-w-lg flex-col border-l border-line bg-white shadow-lift"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-6 py-5">
+            <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
               <div className="min-w-0">
                 <p
-                  className="text-xs font-bold uppercase tracking-wider text-muted"
+                  className="text-sm font-medium text-mut"
                   lang={lang === "hi" ? "hi" : undefined}
                 >
                   {labels.respondent}
@@ -465,11 +387,11 @@ export default function ResultsPage() {
                 <h2
                   id="response-detail-title"
                   lang={lang === "hi" ? "hi" : undefined}
-                  className="mt-1 truncate font-display text-2xl font-extrabold text-ink"
+                  className="mt-1 truncate font-display text-2xl text-ink"
                 >
                   {selectedResponse.name}
                 </h2>
-                <p className="mt-1 text-xs font-medium text-mut">
+                <p className="mt-1 text-sm text-mut">
                   {selectedResponse.submitted} · {selectedResponse.source} · {selectedResponse.time}
                 </p>
               </div>
@@ -477,13 +399,13 @@ export default function ResultsPage() {
                 type="button"
                 onClick={() => setSelectedId(null)}
                 aria-label="Close response details"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white text-mut transition-colors hover:bg-cream hover:text-ink"
+                className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full border border-line bg-white text-ink hover:bg-cream"
               >
                 ✕
               </button>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto px-6 py-6">
+            <div className="flex-1 space-y-3 overflow-y-auto px-5 py-5 sm:px-6">
               {source.questions.length === 0 ? (
                 <p className="text-sm text-mut">No questions found for this form.</p>
               ) : (
@@ -497,14 +419,12 @@ export default function ResultsPage() {
                         : String(raw)
                       : "—"
                   return (
-                    <div key={question.id || index} className="rounded-xl border border-line bg-cream/40 p-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-muted">
-                        Question {index + 1}
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-ink">
+                    <div key={question.id || index} className="rounded-xl border border-line bg-cream p-4">
+                      <p className="text-sm font-medium text-mut">Question {index + 1}</p>
+                      <p className="mt-1 text-base font-semibold text-ink">
                         {question.text || "Untitled question"}
                       </p>
-                      <p className="mt-2 break-words text-sm text-mut">{display}</p>
+                      <p className="mt-2 break-words text-base text-mut">{display}</p>
                     </div>
                   )
                 })
@@ -513,6 +433,7 @@ export default function ResultsPage() {
           </div>
         </div>
       )}
+
       <DeleteFormDialog
         open={deleteOpen}
         formTitle={source.title && source.title !== "form" ? source.title : "Untitled form"}

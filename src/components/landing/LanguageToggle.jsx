@@ -43,8 +43,8 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         <li>
           <button
             type="button"
-            className={`text-sm transition-colors hover:text-ink ${
-              lang === "en" ? "font-semibold text-accent" : "text-mut"
+            className={`min-h-[44px] text-sm transition-colors hover:text-ink ${
+              lang === "en" ? "font-semibold text-ink underline" : "text-mut"
             }`}
             aria-current={lang === "en" ? "true" : undefined}
             onClick={() => choose("en")}
@@ -55,8 +55,8 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         <li>
           <button
             type="button"
-            className={`text-sm transition-colors hover:text-ink ${
-              lang === "hi" ? "font-semibold text-accent" : "text-mut"
+            className={`min-h-[44px] text-sm transition-colors hover:text-ink ${
+              lang === "hi" ? "font-semibold text-ink underline" : "text-mut"
             }`}
             lang="hi"
             aria-current={lang === "hi" ? "true" : undefined}
@@ -71,7 +71,7 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border border-line bg-cream p-0.5 text-xs font-semibold"
+      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-cream p-0.5 text-xs font-semibold"
       role="group"
       aria-label={lang === "en" ? "Switch language" : "भाषा बदलें"}
     >
@@ -79,8 +79,8 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         type="button"
         onClick={() => choose("en")}
         aria-pressed={lang === "en"}
-        className={`rounded-full px-2.5 py-1 transition-colors ${
-          lang === "en" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+        className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
+          lang === "en" ? "bg-ink text-white" : "text-mut hover:text-ink"
         }`}
       >
         EN
@@ -90,11 +90,11 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         lang="hi"
         onClick={() => choose("hi")}
         aria-pressed={lang === "hi"}
-        className={`rounded-full px-2.5 py-1 transition-colors ${
-          lang === "hi" ? "bg-white text-ink shadow-sm" : "text-mut hover:text-ink"
+        className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
+          lang === "hi" ? "bg-ink text-white" : "text-mut hover:text-ink"
         }`}
       >
-        हिन्दी
+        हि
       </button>
     </div>
   )

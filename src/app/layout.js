@@ -1,24 +1,32 @@
 import {
-  Bricolage_Grotesque,
-  Hind,
+  DM_Sans,
+  Instrument_Serif,
   Noto_Sans_Bengali,
+  Noto_Sans_Devanagari,
   Noto_Sans_Tamil,
 } from "next/font/google"
 
 import "./globals.css"
 
-const bricolage = Bricolage_Grotesque({
+const instrumentSerif = Instrument_Serif({
   subsets: ["latin"],
   display: "swap",
-  weight: ["500", "800"],
-  variable: "--font-bricolage",
+  weight: ["400"],
+  variable: "--font-instrument-serif",
 })
 
-const hind = Hind({
-  subsets: ["devanagari", "latin"],
+const dmSans = DM_Sans({
+  subsets: ["latin"],
   display: "swap",
-  weight: ["400", "600"],
-  variable: "--font-hind",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-dm-sans",
+})
+
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  display: "swap",
+  weight: ["400", "600", "700"],
+  variable: "--font-noto-devanagari",
 })
 
 const tamil = Noto_Sans_Tamil({
@@ -38,16 +46,18 @@ const bengali = Noto_Sans_Bengali({
 export const metadata = {
   title: "Cortiq Forms: forms that ask first",
   description:
-    "Cortiq Forms is an Indian form builder where people answer one question at a time, in the language they think in.",
+    "Cortiq Forms is a form builder where people answer one question at a time, in the language they think in.",
 }
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${hind.variable} ${tamil.variable} ${bengali.variable}`}
+      className={`${instrumentSerif.variable} ${dmSans.variable} ${devanagari.variable} ${tamil.variable} ${bengali.variable}`}
     >
-      <body className="min-h-screen bg-paper font-sans text-fg antialiased">{children}</body>
+      <body className="min-h-screen overflow-x-hidden bg-paper font-sans text-fg antialiased">
+        {children}
+      </body>
     </html>
   )
 }
