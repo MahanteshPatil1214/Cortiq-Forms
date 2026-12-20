@@ -15,25 +15,25 @@ export default function Hero({ lang, copy, formId }) {
 
   return (
     <section className="bg-white pb-12 pt-8 sm:pb-16 sm:pt-14">
-      <div className="wrap">
-        <div className="max-w-2xl text-left">
+      <div className="wrap grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(480px,520px)] lg:items-start lg:gap-12">
+        <div className="text-left">
           <h1
             lang={textLang}
-            className="font-display text-[40px] leading-[1.08] tracking-tight text-ink sm:text-5xl lg:text-6xl"
+            className="font-display text-[clamp(2.75rem,6vw,5rem)] leading-[1.05] tracking-[-0.01em] text-ink [text-wrap:balance]"
           >
             {copy.heading[0]} {copy.heading[1]}
           </h1>
 
-          <p lang={textLang} className="mt-3 max-w-xl text-base leading-relaxed text-mut sm:text-lg">
+          <p lang={textLang} className="mt-4 max-w-xl text-base leading-relaxed text-mut sm:text-lg">
             {lang === "hi"
               ? copy.sub
               : "Ask one question at a time, in the language people think in."}
           </p>
 
-          <div className="mt-5" id="templates">
+          <div className="mt-6" id="templates">
             <p className="text-sm font-medium text-mut">Try a template</p>
             <div
-              className="mt-2 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
+              className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap"
               role="group"
               aria-label="Form type"
             >
@@ -58,22 +58,15 @@ export default function Hero({ lang, copy, formId }) {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-5">
+          <div className="mt-6">
             <Link href="/create" className="btn w-full sm:w-auto">
               <span lang={textLang}>{copy.cta}</span>
               <span aria-hidden="true">→</span>
             </Link>
-            <a
-              href="#how"
-              className="inline-flex min-h-[44px] items-center text-base font-semibold text-ink underline underline-offset-4"
-              lang={textLang}
-            >
-              {copy.nav}
-            </a>
           </div>
         </div>
 
-        <div className="mt-8 flex justify-center sm:mt-12">
+        <div className="w-full lg:min-w-[480px]">
           <PhoneDemo lang={lang} formId={formId} />
         </div>
       </div>

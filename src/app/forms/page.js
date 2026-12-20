@@ -84,9 +84,9 @@ function FormsWorkspace() {
         if (!active) return
 
         const nextCounts = {}
-        ;(responseRows || []).forEach((row) => {
-          nextCounts[row.form_id] = (nextCounts[row.form_id] || 0) + 1
-        })
+          ; (responseRows || []).forEach((row) => {
+            nextCounts[row.form_id] = (nextCounts[row.form_id] || 0) + 1
+          })
         setCounts(nextCounts)
       }
 

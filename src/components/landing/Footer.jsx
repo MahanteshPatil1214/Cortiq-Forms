@@ -31,11 +31,6 @@ export default function Footer({ lang, copy }) {
                   {copy.footer.myForms}
                 </Link>
               </li>
-              <li>
-                <a href="#how" className="inline-flex min-h-[44px] items-center text-mut hover:text-ink">
-                  {copy.footer.why}
-                </a>
-              </li>
             </ul>
           </nav>
 

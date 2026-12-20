@@ -44,3 +44,4 @@ export function isDeleteConfirmed(input, lang = "en") {
   const { confirmWord } = deleteFormCopy(lang)
   return String(input || "").trim() === confirmWord
 }
+

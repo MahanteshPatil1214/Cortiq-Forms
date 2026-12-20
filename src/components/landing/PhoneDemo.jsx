@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react"
 
 import { landingCopy } from "../../lib/landing-copy.js"
 
+const KEYS = ["A", "B", "C"]
+
 export default function PhoneDemo({ lang, formId }) {
   const copy = landingCopy(lang)
   const form = copy.forms.find((item) => item.id === formId) || copy.forms[0]
@@ -41,7 +43,7 @@ export default function PhoneDemo({ lang, formId }) {
 
   return (
     <div
-      className="w-full max-w-[540px] overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
+      className="w-full overflow-hidden rounded-2xl border border-line bg-white shadow-soft"
       aria-live="polite"
     >
       <div className="flex items-center justify-between border-b border-line bg-cream px-5 py-3">
@@ -80,17 +82,17 @@ export default function PhoneDemo({ lang, formId }) {
           </div>
         ) : (
           <div>
-            <p className="text-sm font-medium text-mut">Question {step + 1}</p>
             <h3
               lang={lang === "hi" ? "hi" : undefined}
-              className="mt-1.5 font-display text-2xl leading-[1.25] text-ink sm:text-[28px]"
+              className="font-display text-2xl leading-[1.25] text-ink sm:text-[28px]"
             >
               {question.prompt}
             </h3>
 
-            <div className="mt-4 space-y-2">
-              {question.options.map((option) => {
+            <div className="mt-5 space-y-2.5">
+              {question.options.map((option, index) => {
                 const selected = hit === option
+                const keyBadge = KEYS[index] || String(index + 1)
                 return (
                   <button
                     key={option}
@@ -98,14 +100,22 @@ export default function PhoneDemo({ lang, formId }) {
                     lang={lang === "hi" ? "hi" : undefined}
                     onClick={() => choose(option)}
                     aria-pressed={selected}
-                    className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors motion-reduce:transition-none ${
+                    className={`flex min-h-[48px] w-full items-center gap-3 rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors motion-reduce:transition-none ${
                       selected
                         ? "border-2 border-ink bg-ink text-white"
                         : "border-line bg-white text-ink"
                     }`}
                   >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border text-xs font-bold ${
+                        selected
+                          ? "border-white bg-white text-ink"
+                          : "border-line bg-cream text-ink"
+                      }`}
+                    >
+                      {keyBadge}
+                    </span>
                     <span>{option}</span>
-                    <span aria-hidden="true">›</span>
                   </button>
                 )
               })}

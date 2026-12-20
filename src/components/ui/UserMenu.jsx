@@ -92,7 +92,7 @@ export default function UserMenu({ lang = "en" }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={email ? `Account menu for ${email}` : "Account menu"}
-        className="flex h-9 w-9 items-center justify-center rounded-full border border-line bg-cream text-sm font-bold text-ink transition-colors hover:border-slate-300 hover:bg-white"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-line bg-cream text-sm font-bold text-ink transition-colors hover:border-ink hover:bg-white"
       >
         {initial}
       </button>

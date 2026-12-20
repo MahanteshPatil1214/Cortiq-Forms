@@ -33,9 +33,6 @@ export default function Header({ lang, copy }) {
           <Link href="/forms" className="text-sm font-medium text-mut transition-colors hover:text-ink">
             {copy.footer.myForms}
           </Link>
-          <a href="#templates" className="text-sm font-medium text-mut transition-colors hover:text-ink">
-            Templates
-          </a>
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
@@ -65,34 +62,29 @@ export default function Header({ lang, copy }) {
       </div>
 
       {menuOpen && (
-        <div className="border-t border-line bg-white px-4 py-4 md:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
-            <a
-              href="#how"
-              onClick={() => setMenuOpen(false)}
-              lang={textLang}
-              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-ink hover:bg-cream"
-            >
-              {copy.nav}
-            </a>
-            <Link
-              href="/forms"
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-ink hover:bg-cream"
-            >
-              {copy.footer.myForms}
-            </Link>
-            <a
-              href="#templates"
-              onClick={() => setMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-ink hover:bg-cream"
-            >
-              Templates
-            </a>
-            <div className="mt-1 border-t border-line pt-3">
-              <UserMenu lang={lang} />
-            </div>
-          </nav>
+        <div className="border-t border-line bg-white md:hidden">
+          <div className="wrap py-4">
+            <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
+              <a
+                href="#how"
+                onClick={() => setMenuOpen(false)}
+                lang={textLang}
+                className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-ink hover:bg-cream"
+              >
+                {copy.nav}
+              </a>
+              <Link
+                href="/forms"
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-xl px-3 text-base font-medium text-ink hover:bg-cream"
+              >
+                {copy.footer.myForms}
+              </Link>
+              <div className="mt-1 border-t border-line pt-3">
+                <UserMenu lang={lang} />
+              </div>
+            </nav>
+          </div>
         </div>
       )}
     </header>

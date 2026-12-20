@@ -55,7 +55,7 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         <li>
           <button
             type="button"
-            className={`min-h-[44px] text-sm transition-colors hover:text-ink ${
+            className={`min-h-[44px] font-devanagari text-sm transition-colors hover:text-ink ${
               lang === "hi" ? "font-semibold text-ink underline" : "text-mut"
             }`}
             lang="hi"
@@ -71,7 +71,7 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
 
   return (
     <div
-      className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-cream p-0.5 text-xs font-semibold"
+      className="inline-flex min-h-[40px] shrink-0 items-center whitespace-nowrap rounded-full border border-line bg-cream p-0.5 text-[14px] font-semibold"
       role="group"
       aria-label={lang === "en" ? "Switch language" : "भाषा बदलें"}
     >
@@ -79,7 +79,7 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         type="button"
         onClick={() => choose("en")}
         aria-pressed={lang === "en"}
-        className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
+        className={`min-h-[36px] rounded-full px-3 text-[14px] leading-none transition-colors ${
           lang === "en" ? "bg-ink text-white" : "text-mut hover:text-ink"
         }`}
       >
@@ -90,11 +90,11 @@ export default function LanguageToggle({ lang, copy, variant = "header" }) {
         lang="hi"
         onClick={() => choose("hi")}
         aria-pressed={lang === "hi"}
-        className={`min-h-[34px] rounded-full px-2.5 transition-colors ${
+        className={`min-h-[36px] rounded-full px-3 font-devanagari text-[14px] leading-none transition-colors ${
           lang === "hi" ? "bg-ink text-white" : "text-mut hover:text-ink"
         }`}
       >
-        हि
+        हिन्दी
       </button>
     </div>
   )
